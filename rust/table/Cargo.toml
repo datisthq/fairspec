@@ -1,6 +1,6 @@
 [package]
 name = "fairspec-table"
-description = "Fairspec table: the Polars-backed table engine and file-format plugins"
+description = "FairSpec table: the Polars-backed table engine and file-format plugins"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -132,8 +132,8 @@ msgid "Check data values against schema specifications for quality, consistency,
 msgstr "Перевірте значення даних відповідно до специфікацій схеми для забезпечення якості, узгодженості та відсутності порушень обмежень"
 
 #: helpers/help.ts
-msgid "Checks a dataset descriptor against the Fairspec specification and confirms that every resource it references is consistent"
-msgstr "Перевіряє дескриптор набору даних за специфікацією Fairspec і підтверджує, що кожен зазначений у ньому ресурс узгоджений"
+msgid "Checks a dataset descriptor against the FairSpec specification and confirms that every resource it references is consistent"
+msgstr "Перевіряє дескриптор набору даних за специфікацією FairSpec і підтверджує, що кожен зазначений у ньому ресурс узгоджений"
 
 #: helpers/help.ts
 msgid "Checks structured data against a data schema"
@@ -298,12 +298,12 @@ msgid "Failures are grouped by error type, so the problem that dominates is visi
 msgstr "Помилки групуються за типом, тому переважна проблема помітна одразу"
 
 #: helpers/help.ts
-msgid "Fairspec describes datasets, tabular data and files with plain JSON descriptors, so that data can be published with enough structure to be checked. This application validates those descriptors and the data they point at, and infers them from data you already have, all on your own machine"
-msgstr "Fairspec описує набори даних, табличні дані та файли простими JSON-дескрипторами, щоб дані публікувалися з достатньою структурою для перевірки. Цей застосунок перевіряє такі дескриптори й дані, на які вони посилаються, а також виводить їх із уже наявних даних — усе на вашому власному комп'ютері"
+msgid "FairSpec describes datasets, tabular data and files with plain JSON descriptors, so that data can be published with enough structure to be checked. This application validates those descriptors and the data they point at, and infers them from data you already have, all on your own machine"
+msgstr "FairSpec описує набори даних, табличні дані та файли простими JSON-дескрипторами, щоб дані публікувалися з достатньою структурою для перевірки. Цей застосунок перевіряє такі дескриптори й дані, на які вони посилаються, а також виводить їх із уже наявних даних — усе на вашому власному комп'ютері"
 
 #: components/layout/Logo.tsx
-msgid "Fairspec Desktop"
-msgstr "Fairspec Desktop"
+msgid "FairSpec Desktop"
+msgstr "FairSpec Desktop"
 
 #: components/layout/Menu.tsx
 #: helpers/help.ts

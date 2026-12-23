@@ -12,7 +12,7 @@ const ROLES: Record<string, string> = {
 }
 
 /**
- * Convert a denormalized Fairspec Dataset to a Frictionless Data Package descriptor
+ * Convert a denormalized FairSpec Dataset to a Frictionless Data Package descriptor
  * Its resources' `tableSchema` and `fileDialect` must already be objects, not paths
  */
 export function convertDatasetToFrictionless(dataset: Dataset) {

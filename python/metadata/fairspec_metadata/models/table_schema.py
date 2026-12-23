@@ -22,7 +22,7 @@ class TableSchema(FairspecModel):
     profile: str | None = Field(
         default=None,
         alias="$schema",
-        description="Fairspec Schema profile url.",
+        description="FairSpec Schema profile url.",
     )
     title: str | None = Field(
         default=None,

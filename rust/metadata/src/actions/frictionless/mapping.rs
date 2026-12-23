@@ -11,7 +11,7 @@ pub struct FrictionlessMapping {
     pub resource_names: HashMap<String, String>,
 }
 
-/// A Fairspec pointer written from a Frictionless one; a verbatim value was copied as it
+/// A FairSpec pointer written from a Frictionless one; a verbatim value was copied as it
 /// is, so pointers below it map key for key
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct FrictionlessPointer {

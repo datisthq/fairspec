@@ -4,7 +4,7 @@ import ckanSchemaFixture from "./fixtures/ckan-schema.json" with { type: "json" 
 import { convertTableSchemaFromCkan } from "../fromCkan.ts"
 
 describe("convertTableSchemaFromCkan", () => {
-  it("converts a CKAN schema to a Fairspec table schema", () => {
+  it("converts a CKAN schema to a FairSpec table schema", () => {
     const ckanSchema = ckanSchemaFixture as CkanSchema
 
     const result = convertTableSchemaFromCkan(ckanSchema)
@@ -89,7 +89,7 @@ describe("convertTableSchemaFromCkan", () => {
     }
   })
 
-  it("converts CKAN type aliases to Fairspec types", () => {
+  it("converts CKAN type aliases to FairSpec types", () => {
     const ckanSchema = ckanSchemaFixture as CkanSchema
 
     const result = convertTableSchemaFromCkan(ckanSchema)

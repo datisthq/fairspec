@@ -1,7 +1,7 @@
 [project]
 name = "fairspec-metadata"
 version = "0.3.2"
-description = "Fairspec Python is a fast data management framework built on top of the Fairspec standard and Polars DataFrames"
+description = "FairSpec Python is a fast data management framework built on top of the FairSpec standard and Polars DataFrames"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"

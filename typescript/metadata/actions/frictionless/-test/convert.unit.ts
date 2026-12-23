@@ -32,7 +32,7 @@ describe("getIsFrictionlessDescriptor", () => {
     expect(isPackage({ resources: [{ data: "a.csv" }] })).toBe(false)
   })
 
-  it("should never take a Fairspec descriptor for a Frictionless one", () => {
+  it("should never take a FairSpec descriptor for a Frictionless one", () => {
     const descriptor = {
       $schema: "https://fairspec.org/profiles/latest/table-schema.json",
       fields: [],

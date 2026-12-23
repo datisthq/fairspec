@@ -6,7 +6,7 @@ order: 20
 icon: file-text
 ---
 
-The Fairspec standard consists of five complementary JSON-based specifications. Each one describes a different layer of data publishing — from individual files up to collections of datasets.
+The FairSpec standard consists of five complementary JSON-based specifications. Each one describes a different layer of data publishing — from individual files up to collections of datasets.
 
 - [Catalog](/specs/catalog/) — A replication format for syncing collections of datasets using JSON Lines.
 - [Dataset](/specs/dataset/) — Describes individual datasets and their resources using DataCite-compatible metadata.

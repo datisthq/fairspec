@@ -5,7 +5,7 @@ const BUILTIN_FORMATS: [&str; 9] = [
     "csv", "tsv", "json", "jsonl", "xlsx", "ods", "parquet", "arrow", "sqlite",
 ];
 
-/// Convert a Fairspec File Dialect to a Frictionless resource format and Table Dialect
+/// Convert a FairSpec File Dialect to a Frictionless resource format and Table Dialect
 pub fn convert_file_dialect_to_frictionless(
     file_dialect: &Descriptor,
 ) -> Option<(String, Descriptor)> {

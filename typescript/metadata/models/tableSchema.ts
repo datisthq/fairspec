@@ -4,7 +4,7 @@ import { ForeignKey } from "./foreignKey.ts"
 import { UniqueKey } from "./uniqueKey.ts"
 
 export const TableSchema = z.looseObject({
-  $schema: z.httpUrl().optional().describe("Fairspec Schema profile url."),
+  $schema: z.httpUrl().optional().describe("FairSpec Schema profile url."),
 
   title: z.string().optional().describe("A human-readable title of the table schema"),
 

@@ -20,7 +20,7 @@ pub struct ValidateDataSchemaResult {
     pub truncated: bool,
 }
 
-/// Validate a data schema against the Fairspec Data Schema specification.
+/// Validate a data schema against the FairSpec Data Schema specification.
 pub fn validate_data_schema_tool(
     input: ValidateDataSchemaInput,
 ) -> Result<ValidateDataSchemaResult> {

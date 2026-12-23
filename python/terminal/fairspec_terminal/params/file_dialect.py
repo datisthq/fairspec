@@ -18,7 +18,7 @@ class DialectParams(CommandInput):
         str | None,
         Option(
             help_group="Dialect",
-            description="path to a Dialect descriptor, Fairspec or Frictionless",
+            description="path to a Dialect descriptor, FairSpec or Frictionless",
         ),
     ] = None
     format: Annotated[

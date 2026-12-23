@@ -6,7 +6,7 @@ export type Tool = {
   title: string
   /** Checks the tool cannot express; the correctness gate does not expect their faults. */
   unsupported: Check[]
-  /** What the tool checks differently from Fairspec, shown in the report. */
+  /** What the tool checks differently from FairSpec, shown in the report. */
   caveats: string[]
   /** Not a full validator: the report lists it after every validator and says so. */
   isPartial?: boolean

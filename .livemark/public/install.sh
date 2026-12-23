@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# Installs Fairspec Terminal or Fairspec Desktop from the GitHub releases
+# Installs FairSpec Terminal or FairSpec Desktop from the GitHub releases
 #
 #   curl -fsSL https://fairspec.org/install.sh | sh
 #   curl -fsSL https://fairspec.org/install.sh | sh -s -- terminal
@@ -34,17 +34,17 @@ main() {
   os=${platform%%-*}
   arch=${platform#*-}
   case "$product-$arch" in
-    desktop-*-musl) fail "Fairspec Desktop needs glibc: there is no build for $platform" ;;
+    desktop-*-musl) fail "FairSpec Desktop needs glibc: there is no build for $platform" ;;
   esac
 
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
   curl -fsSL "https://api.github.com/repos/$REPO/releases?per_page=100" -o "$tmp/releases.json"
   version=$(find_version "$tmp/releases.json" "$prefix")
-  [ -n "$version" ] || fail "No Fairspec $product release yet: see https://github.com/$REPO/releases"
+  [ -n "$version" ] || fail "No FairSpec $product release yet: see https://github.com/$REPO/releases"
   asset=$(name_asset "$product" "$os" "$arch" "$version")
 
-  log "Installing: Fairspec $product $version for $platform"
+  log "Installing: FairSpec $product $version for $platform"
   download_asset "$prefix$version" "$asset" "$tmp"
 
   case "$product" in
@@ -59,8 +59,8 @@ ask_product() {
   fi
   {
     echo "What do you want to install?"
-    echo "  1) Fairspec Terminal  the fairspec command, with its MCP server"
-    echo "  2) Fairspec Desktop   the desktop application"
+    echo "  1) FairSpec Terminal  the fairspec command, with its MCP server"
+    echo "  2) FairSpec Desktop   the desktop application"
   } >&2
   while :; do
     printf "Choose [1-2]: " >&2
@@ -188,7 +188,7 @@ install_desktop() {
     windows)
       log "Running: the installer"
       "$2"
-      log "Done: open Fairspec from the Start menu"
+      log "Done: open FairSpec from the Start menu"
       ;;
   esac
 }

@@ -1,5 +1,5 @@
 ---
-title: Fairspec GREI
+title: FairSpec GREI
 label: GREI
 path: /extensions/grei/
 order: 4
@@ -18,7 +18,7 @@ order: 4
   </tr>
 </table>
 
-Fairspec GREI is a [Fairspec Dataset](/specs/dataset/) extension that requires the use of the [GREI](https://datascience.nih.gov/data-ecosystem/generalist-repository-ecosystem-initiative)'s required properties.
+FairSpec GREI is a [FairSpec Dataset](/specs/dataset/) extension that requires the use of the [GREI](https://datascience.nih.gov/data-ecosystem/generalist-repository-ecosystem-initiative)'s required properties.
 
 ## Language
 
@@ -26,11 +26,11 @@ The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `S
 
 ## Descriptor
 
-A Fairspec Dataset is a [JSON](https://json.org/) resource that `MUST` be an object compatible with the [Dataset](#dataset) structure outlined below.
+A FairSpec Dataset is a [JSON](https://json.org/) resource that `MUST` be an object compatible with the [Dataset](#dataset) structure outlined below.
 
 ## Dataset
 
-A top-level descriptor object describing an individual dataset. It `MAY` have the [Fairspec Dataset](../../specs/dataset) properties and `MUST` have the following properties:
+A top-level descriptor object describing an individual dataset. It `MAY` have the [FairSpec Dataset](../../specs/dataset) properties and `MUST` have the following properties:
 
 - `$schema` = `https://fairspec.org/profiles/<version>/grei/dataset.json`
 - `doi`

@@ -196,7 +196,7 @@ fails the other. The Rust runner checks the same, so a new operation also goes i
   hash is a `metadata` error at `/integrity/hash`. Ajv reports a failing `if` again at the parent,
   so `inspectJson` drops the `if` keyword's errors; the other twins never report them
 - A Data Schema is checked by `inspectDataSchema` (and twins) before its profile: a `$schema`
-  other than 2020-12 or a Fairspec profile stops there, and every `$ref` and `$dynamicRef` must resolve in the
+  other than 2020-12 or a FairSpec profile stops there, and every `$ref` and `$dynamicRef` must resolve in the
   document (pointer, `$anchor`, or an embedded `$id`). `validateData` checks the schema first,
   under `/dataSchema`, and asserts `DATA_SCHEMA_FORMATS` (`date`, `time`, `date-time`, `duration`,
   `email`, `ipv4`, `uuid`; the email and duration grammars are the table's). Data validation never

@@ -8,7 +8,7 @@ function createResult(overrides: Partial<Result>): Result {
   return {
     case: "nyc-311",
     tool: "fairspec-python",
-    title: "Fairspec Python",
+    title: "FairSpec Python",
     version: "1.0.0",
     profile: "nyc-311",
     size: "16GB",
@@ -77,7 +77,7 @@ describe("renderReport", () => {
     const rows = [...html.matchAll(/<tr><td>([^<]+)<\/td><td><span class="chip/g)].map(
       match => match[1],
     )
-    expect(rows).toEqual(["Fairspec Python", "qsv", "Soda Core (not a full validator)"])
+    expect(rows).toEqual(["FairSpec Python", "qsv", "Soda Core (not a full validator)"])
     expect(html).toContain(
       '<span class="value">1 min 30 s</span><span class="note">qsv</span>',
     )

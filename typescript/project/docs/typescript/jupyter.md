@@ -1,5 +1,5 @@
 ---
-title: Using Fairspec TypeScript in Jupyter Notebooks
+title: Using FairSpec TypeScript in Jupyter Notebooks
 label: Jupyter Notebooks
 path: /typescript/library/jupyter/
 order: 15
@@ -23,7 +23,7 @@ For data scientists and data engineers, [Jupyter Notebooks](https://docs.jupyter
 
 1. **Select Deno Kernel in Notebook:** Choose the Deno kernel from your notebook's kernel selection menu. VSCode users may need to install the default Jupyter kernel extensions.
 
-![Fairspec TypeScript in Jupyter Notebooks](/jupyter.png)
+![FairSpec TypeScript in Jupyter Notebooks](/jupyter.png)
 
 ## References
 

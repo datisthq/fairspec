@@ -390,7 +390,7 @@
           }
         ],
         "default": null,
-        "description": "Fairspec Dialect profile url.",
+        "description": "FairSpec Dialect profile url.",
         "title": "$Schema"
       },
       "title": {
@@ -2214,7 +2214,7 @@
           }
         ],
         "default": null,
-        "description": "Fairspec Dialect profile url.",
+        "description": "FairSpec Dialect profile url.",
         "title": "$Schema"
       },
       "title": {
@@ -2387,7 +2387,7 @@
           }
         ],
         "default": null,
-        "description": "Fairspec Dialect profile url.",
+        "description": "FairSpec Dialect profile url.",
         "title": "$Schema"
       },
       "title": {
@@ -2887,7 +2887,7 @@
           }
         ],
         "default": null,
-        "description": "Fairspec Dataset profile url.",
+        "description": "FairSpec Dataset profile url.",
         "title": "$Schema"
       },
       "resources": {
@@ -5828,7 +5828,7 @@
           }
         ],
         "default": null,
-        "description": "Fairspec Dialect profile url.",
+        "description": "FairSpec Dialect profile url.",
         "title": "$Schema"
       },
       "title": {
@@ -5977,7 +5977,7 @@
           }
         ],
         "default": null,
-        "description": "Fairspec Dialect profile url.",
+        "description": "FairSpec Dialect profile url.",
         "title": "$Schema"
       },
       "title": {
@@ -7541,7 +7541,7 @@
           }
         ],
         "default": null,
-        "description": "Fairspec Dialect profile url.",
+        "description": "FairSpec Dialect profile url.",
         "title": "$Schema"
       },
       "title": {
@@ -7690,7 +7690,7 @@
           }
         ],
         "default": null,
-        "description": "Fairspec Dialect profile url.",
+        "description": "FairSpec Dialect profile url.",
         "title": "$Schema"
       },
       "title": {
@@ -8897,7 +8897,7 @@
           }
         ],
         "default": null,
-        "description": "A path to a Table Schema or an object with the Table Schema. The Table Schema must be compatible with the Fairspec Table specification.",
+        "description": "A path to a Table Schema or an object with the Table Schema. The Table Schema must be compatible with the FairSpec Table specification.",
         "title": "Tableschema"
       },
       "unstable_customMetadata": {
@@ -9257,7 +9257,7 @@
           }
         ],
         "default": null,
-        "description": "Fairspec Dialect profile url.",
+        "description": "FairSpec Dialect profile url.",
         "title": "$Schema"
       },
       "title": {
@@ -9951,7 +9951,7 @@
           }
         ],
         "default": null,
-        "description": "Fairspec Schema profile url.",
+        "description": "FairSpec Schema profile url.",
         "title": "$Schema"
       },
       "title": {
@@ -10936,7 +10936,7 @@
           }
         ],
         "default": null,
-        "description": "Fairspec Dialect profile url.",
+        "description": "FairSpec Dialect profile url.",
         "title": "$Schema"
       },
       "title": {
@@ -11999,7 +11999,7 @@
           }
         ],
         "default": null,
-        "description": "Fairspec Dialect profile url.",
+        "description": "FairSpec Dialect profile url.",
         "title": "$Schema"
       },
       "title": {

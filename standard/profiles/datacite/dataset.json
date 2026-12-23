@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Fairspec DataCite Profile",
+  "title": "FairSpec DataCite Profile",
   "allOf": [
     {
       "$ref": "{dataset-ref}"

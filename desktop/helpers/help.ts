@@ -45,7 +45,7 @@ export function useHelp(): HelpEntry | undefined {
 
   const entries: Record<string, HelpEntry> = {
     "/": {
-      summary: t`Fairspec describes datasets, tabular data and files with plain JSON descriptors, so that data can be published with enough structure to be checked. This application validates those descriptors and the data they point at, and infers them from data you already have, all on your own machine`,
+      summary: t`FairSpec describes datasets, tabular data and files with plain JSON descriptors, so that data can be published with enough structure to be checked. This application validates those descriptors and the data they point at, and infers them from data you already have, all on your own machine`,
       fields: {},
       link: { url: "https://fairspec.org/overview/", label: docs },
     },
@@ -56,7 +56,7 @@ export function useHelp(): HelpEntry | undefined {
       link: { url: "https://fairspec.org/specs/dataset/", label: docs },
     },
     "/dataset/validate": {
-      summary: t`Checks a dataset descriptor against the Fairspec specification and confirms that every resource it references is consistent`,
+      summary: t`Checks a dataset descriptor against the FairSpec specification and confirms that every resource it references is consistent`,
       steps: [
         t`Point at a dataset descriptor, usually a dataset.json sitting beside your data files`,
         t`Every resource the descriptor references is resolved and checked, so keep it next to the data it describes`,

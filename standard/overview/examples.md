@@ -4,11 +4,11 @@ path: /overview/examples/
 order: 3
 ---
 
-This guide demonstrates how to create Fairspec descriptors for real-world use cases. We'll walk through examples of catalogs, datasets, and table schemas.
+This guide demonstrates how to create FairSpec descriptors for real-world use cases. We'll walk through examples of catalogs, datasets, and table schemas.
 
 ## Catalog Example
 
-A Fairspec Catalog is a JSON Lines file listing multiple datasets with their update timestamps:
+A FairSpec Catalog is a JSON Lines file listing multiple datasets with their update timestamps:
 
 ```jsonl
 {"loc": "https://climate.example.org/datasets/temperature-2024.json", "upd": "2024-03-15T10:30:00Z"}
@@ -20,7 +20,7 @@ A Fairspec Catalog is a JSON Lines file listing multiple datasets with their upd
 
 ## Dataset Example
 
-A Fairspec Dataset describes a collection of related data resources with rich metadata. Here's an example of a climate research dataset:
+A FairSpec Dataset describes a collection of related data resources with rich metadata. Here's an example of a climate research dataset:
 
 ```json
 {
@@ -101,7 +101,7 @@ A Fairspec Dataset describes a collection of related data resources with rich me
 
 ## File Dialect Example
 
-Fairspec File Dialect defines how file formats should be interpreted:
+FairSpec File Dialect defines how file formats should be interpreted:
 
 ```json
 {
@@ -116,7 +116,7 @@ This file dialect specifies a CSV file using semicolons as delimiters, with head
 
 ## Data Schema Example
 
-Fairspec Data Schema defines the structure and validation rules for JSON data. Here's an example schema for a research instrument configuration:
+FairSpec Data Schema defines the structure and validation rules for JSON data. Here's an example schema for a research instrument configuration:
 
 ```json
 {
@@ -212,7 +212,7 @@ This schema validates JSON configuration files like:
 
 ## Table Schema Example
 
-Fairspec Table Schema defines the structure and constraints for tabular data. Here's the schema for the temperature measurements above:
+FairSpec Table Schema defines the structure and constraints for tabular data. Here's the schema for the temperature measurements above:
 
 ```json
 {
@@ -497,7 +497,7 @@ materials-lab-2024/
 
 ## Multi-Format Dataset Example
 
-Fairspec supports various data formats. Here's a dataset combining different file types:
+FairSpec supports various data formats. Here's a dataset combining different file types:
 
 ```json
 {

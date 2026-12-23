@@ -1,5 +1,5 @@
 ---
-title: Fairspec Table Schema
+title: FairSpec Table Schema
 label: Table Schema
 path: /specs/table-schema/
 order: 5
@@ -18,7 +18,7 @@ order: 5
   </tr>
 </table>
 
-Fairspec Table Schema is a simple [JSON](https://json.org)-based format that defines Table Schema to describe a class of tabular data resources. A Table Schema is a [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) schema of one row, restricted to the [subset](#json-schema) that describes one typed column per property. When expedient, this specification aims to be structurally compatible with the [Data Package](https://datapackage.org/standard/table-schema/) standard.
+FairSpec Table Schema is a simple [JSON](https://json.org)-based format that defines Table Schema to describe a class of tabular data resources. A Table Schema is a [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) schema of one row, restricted to the [subset](#json-schema) that describes one typed column per property. When expedient, this specification aims to be structurally compatible with the [Data Package](https://datapackage.org/standard/table-schema/) standard.
 
 ## Language
 
@@ -26,7 +26,7 @@ The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `S
 
 ## Descriptor
 
-A Fairspec Table Schema is a [JSON](https://json.org/) resource that `MUST` be an object compatible with the [Table Schema](#table-schema) structure outlined below.
+A FairSpec Table Schema is a [JSON](https://json.org/) resource that `MUST` be an object compatible with the [Table Schema](#table-schema) structure outlined below.
 
 ## Table Schema
 
@@ -37,7 +37,7 @@ A top-level descriptor object defining a schema of tabular data resources. It `M
 > [!NOTE]
 > Data publisher `SHOULD` provide this property with an exact version when sharing a standalone descriptor publicly.
 
-[External Path](#external-path) to one of the officially published Fairspec Table Schema profiles or `https://json-schema.org/draft/2020-12/schema` with default value `https://fairspec.org/profiles/latest/table-schema.json`. A Table Schema declaring the JSON Schema dialect `MUST` be validated as one declaring the default profile.
+[External Path](#external-path) to one of the officially published FairSpec Table Schema profiles or `https://json-schema.org/draft/2020-12/schema` with default value `https://fairspec.org/profiles/latest/table-schema.json`. A Table Schema declaring the JSON Schema dialect `MUST` be validated as one declaring the default profile.
 
 For example for version X.Y.Z of the profile:
 
@@ -2271,7 +2271,7 @@ For example:
 > [!TIP]
 > Additional properties are allowed.
 
-Properties not defined by this specification or by [JSON Schema](#json-schema) are allowed, as in JSON Schema, so that a descriptor written for a later version stays readable: an implementation `MUST` ignore them and `MAY` warn about them. Fairspec Table Schema has no extension mechanism: such properties carry no meaning.
+Properties not defined by this specification or by [JSON Schema](#json-schema) are allowed, as in JSON Schema, so that a descriptor written for a later version stays readable: an implementation `MUST` ignore them and `MAY` warn about them. FairSpec Table Schema has no extension mechanism: such properties carry no meaning.
 
 ## Comparison
 

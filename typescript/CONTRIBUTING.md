@@ -3,7 +3,7 @@
 > [!WARNING]
 > **We don't accept pull requests from outside contributors.** Pull requests opened by anyone outside the team are closed without review. If you've found a bug or have an idea, open an issue or start a discussion instead, as described in the [main contributing guide](../CONTRIBUTING.md).
 
-This guide is for Datist team members working on Fairspec TypeScript.
+This guide is for Datist team members working on FairSpec TypeScript.
 
 ## Project Overview
 
@@ -125,6 +125,6 @@ When adding new functionality:
 
 ## License
 
-By contributing to Fairspec TypeScript, you agree that your contributions will be licensed under the project's license.
+By contributing to FairSpec TypeScript, you agree that your contributions will be licensed under the project's license.
 
 Thank you for your contribution!

@@ -1,6 +1,6 @@
 [package]
 name = "fairspec-library"
-description = "Fairspec library: the plugin registry and the actions every interface calls"
+description = "FairSpec library: the plugin registry and the actions every interface calls"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

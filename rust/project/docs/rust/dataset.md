@@ -28,7 +28,7 @@ A dataset is a collection of related data resources (tables) with:
 - Table Schemas defining the structure of each resource
 - Relationships and foreign keys between resources
 
-Datasets are represented in Rust by the `Dataset` struct and serialised as JSON descriptors (often named `dataset.json`) following the Fairspec specification. Its metadata follows DataCite, so a title is an entry in `titles` and a license one in `rightsList`:
+Datasets are represented in Rust by the `Dataset` struct and serialised as JSON descriptors (often named `dataset.json`) following the FairSpec specification. Its metadata follows DataCite, so a title is an entry in `titles` and a license one in `rightsList`:
 
 ```rust
 use fairspec::fairspec_metadata::Dataset;
@@ -189,7 +189,7 @@ if report.valid {
 
 `validate_dataset` takes a path or URL, a `Descriptor` or a `Dataset`, and checks:
 
-- **Descriptor validity** — valid JSON conforming to the Fairspec specification
+- **Descriptor validity** — valid JSON conforming to the FairSpec specification
 - **Resource existence** — all referenced files can be loaded
 - **Schema validation** — each resource validates against its Table Schema
 - **Referential integrity** — foreign-key relationships are valid

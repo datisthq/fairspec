@@ -116,7 +116,7 @@
   },
   {
     "description": "checks that cannot run",
-    "comment": "Only messages Fairspec writes itself are compared; Polars error text differs between bindings",
+    "comment": "Only messages FairSpec writes itself are compared; Polars error text differs between bindings",
     "tableSchema": { "properties": { "price": { "type": "integer" } } },
     "options": {
       "checks": [

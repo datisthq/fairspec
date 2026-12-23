@@ -39,7 +39,7 @@ describe("loadDatasetFromFrictionless", () => {
     })
   })
 
-  it("should load a Fairspec dataset named datapackage.json as it is", async () => {
+  it("should load a FairSpec dataset named datapackage.json as it is", async () => {
     const path = await writePackage({
       "datapackage.json": {
         $schema: "https://fairspec.org/profiles/latest/dataset.json",

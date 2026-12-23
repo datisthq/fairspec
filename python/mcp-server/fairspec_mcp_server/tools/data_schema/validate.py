@@ -20,6 +20,6 @@ def validate_data_schema_tool(
     ],
     maxErrors: MaxErrors = None,
 ) -> ValidateDataSchemaResult:
-    """Validate a data schema (JSON Schema) against the Fairspec Data Schema specification. Returns validation report with errors if any."""
+    """Validate a data schema (JSON Schema) against the FairSpec Data Schema specification. Returns validation report with errors if any."""
     report, truncated = limit_report(validate_data_schema(source), max_errors=maxErrors)
     return ValidateDataSchemaResult(report=report, truncated=truncated)

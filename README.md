@@ -1,6 +1,6 @@
-# Fairspec
+# FairSpec
 
-Fairspec is an open standard for exchanging FAIR data, together with the software that
+FairSpec is an open standard for exchanging FAIR data, together with the software that
 implements it. Read the documentation at [fairspec.org](https://fairspec.org).
 
 This repository holds every part of the project:
@@ -36,7 +36,7 @@ read [`AGENTS.md`](AGENTS.md) and the skills in `.agents/skills/`.
 ## Agent skills
 
 [`.skills/`](.skills/) holds skills that teach coding agents to validate, infer and explore data
-with Fairspec: `fairspec-validation`, `fairspec-inference` and `fairspec-exploration`. Copy one
+with FairSpec: `fairspec-validation`, `fairspec-inference` and `fairspec-exploration`. Copy one
 into your agent's skills directory to use it.
 
 ## License

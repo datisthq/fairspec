@@ -1,13 +1,13 @@
 ---
 title: Agent Skills
 label: Agent Skills
-description: Teach your coding agent to explore, infer and validate data with Fairspec.
+description: Teach your coding agent to explore, infer and validate data with FairSpec.
 path: /rust/agent-skills/
 order: 5
 icon: bot
 ---
 
-Fairspec ships [Agent Skills](https://agentskills.io/) that tell coding agents such as Claude Code, Cursor and Codex how to work with Fairspec data. Once installed, your agent knows which command or MCP tool fits a task, and how to read the report it gets back. You don't have to explain any of it in the prompt.
+FairSpec ships [Agent Skills](https://agentskills.io/) that tell coding agents such as Claude Code, Cursor and Codex how to work with FairSpec data. Once installed, your agent knows which command or MCP tool fits a task, and how to read the report it gets back. You don't have to explain any of it in the prompt.
 
 | Skill                  | Your agent uses it when                         |
 | ---------------------- | ----------------------------------------------- |

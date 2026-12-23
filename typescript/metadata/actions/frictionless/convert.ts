@@ -36,7 +36,7 @@ const FRICTIONLESS_DIALECT_KEYS = [
 
 /**
  * Whether a descriptor is the Frictionless counterpart of a Dataset, Table Schema or
- * File Dialect, judged by its content; a Fairspec `$schema` always wins
+ * File Dialect, judged by its content; a FairSpec `$schema` always wins
  */
 export function getIsFrictionlessDescriptor(
   descriptor: Descriptor,
@@ -68,7 +68,7 @@ export function getIsFrictionlessDescriptor(
 }
 
 /**
- * Convert a Frictionless descriptor to its Fairspec counterpart, with the mapping that
+ * Convert a Frictionless descriptor to its FairSpec counterpart, with the mapping that
  * points errors about the result back at the original
  * A descriptor the Frictionless model cannot read comes back as metadata errors instead
  */

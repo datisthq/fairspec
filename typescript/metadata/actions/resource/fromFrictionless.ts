@@ -16,7 +16,7 @@ const MEDIA_TYPES: Record<string, string> = {
 }
 
 /**
- * Convert a Frictionless Data Resource to a Fairspec Resource descriptor
+ * Convert a Frictionless Data Resource to a FairSpec Resource descriptor
  * A `schema` or `dialect` path stays a path; loading it converts the file it names
  */
 export function convertResourceFromFrictionless(

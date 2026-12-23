@@ -20,7 +20,7 @@ pub struct ValidateTableSchemaResult {
     pub truncated: bool,
 }
 
-/// Validate a table schema against the Fairspec Table Schema specification.
+/// Validate a table schema against the FairSpec Table Schema specification.
 pub fn validate_table_schema_tool(
     input: ValidateTableSchemaInput,
 ) -> Result<ValidateTableSchemaResult> {

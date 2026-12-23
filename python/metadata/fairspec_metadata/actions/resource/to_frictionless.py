@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 def convert_resource_to_frictionless(
     resource: Descriptor, *, resource_number: int
 ) -> Descriptor:
-    """Convert a denormalized Fairspec Resource to a Frictionless Data Resource descriptor
+    """Convert a denormalized FairSpec Resource to a Frictionless Data Resource descriptor
 
     Its `tableSchema` and `fileDialect` must already be objects, not paths
     """

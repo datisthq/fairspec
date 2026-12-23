@@ -36,7 +36,7 @@ interface HeaderSection {
 const sections: readonly HeaderSection[] = [
   {
     key: "fairspec",
-    title: "Fairspec",
+    title: "FairSpec",
     icon: icons.House,
     href: "https://fairspec.org",
     external: true,

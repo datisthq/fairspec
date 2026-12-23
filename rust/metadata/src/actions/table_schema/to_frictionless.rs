@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 
 use crate::actions::frictionless::value::{copy_value, get_is_truthy, get_text};
 
-/// Convert a Fairspec Table Schema to a Frictionless Table Schema descriptor
+/// Convert a FairSpec Table Schema to a Frictionless Table Schema descriptor
 pub fn convert_table_schema_to_frictionless(table_schema: &Descriptor) -> Result<Descriptor> {
     let mut schema = Descriptor::new();
 
@@ -17,7 +17,7 @@ pub fn convert_table_schema_to_frictionless(table_schema: &Descriptor) -> Result
         .collect::<Result<Vec<_>>>()?;
     schema.insert("fields".to_string(), fields.into());
 
-    // Fairspec formats read an empty cell as null, which Frictionless does only through `""`
+    // FairSpec formats read an empty cell as null, which Frictionless does only through `""`
     let mut missing_values = table_schema
         .get("missingValues")
         .and_then(Value::as_array)

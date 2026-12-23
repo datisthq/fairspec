@@ -1,5 +1,5 @@
 ---
-title: Fairspec File Dialect
+title: FairSpec File Dialect
 label: File Dialect
 path: /specs/file-dialect/
 order: 3
@@ -18,7 +18,7 @@ order: 3
   </tr>
 </table>
 
-Fairspec File Dialect is a simple [JSON](https://json.org)-based format that defines File Dialect to describe a file's format options and features. When expedient, this specification aims to be structurally compatible with the [Data Package](https://datapackage.org/standard/data-package/) standard.
+FairSpec File Dialect is a simple [JSON](https://json.org)-based format that defines File Dialect to describe a file's format options and features. When expedient, this specification aims to be structurally compatible with the [Data Package](https://datapackage.org/standard/data-package/) standard.
 
 ## Language
 
@@ -26,7 +26,7 @@ The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `S
 
 ## Descriptor
 
-A Fairspec File Dialect is a [JSON](https://json.org/) resource that `MUST` be an object compatible with the [File Dialect](#file-dialect) structure outlined below.
+A FairSpec File Dialect is a [JSON](https://json.org/) resource that `MUST` be an object compatible with the [File Dialect](#file-dialect) structure outlined below.
 
 ## File Dialect
 
@@ -37,7 +37,7 @@ A top-level descriptor object describing a file dialect. It `MUST` have a [`form
 > [!NOTE]
 > Data publishers `SHOULD` provide this property with an exact version when sharing a standalone descriptor publicly.
 
-[External Path](#external-path) to one of the officially published Fairspec File Dialect profiles with default value `https://fairspec.org/profiles/latest/file-dialect.json`.
+[External Path](#external-path) to one of the officially published FairSpec File Dialect profiles with default value `https://fairspec.org/profiles/latest/file-dialect.json`.
 
 For example for version X.Y.Z of the profile:
 
@@ -828,7 +828,7 @@ For example:
 > [!TIP]
 > Additional properties are allowed.
 
-Properties not defined by this specification are allowed, so that a descriptor written for a later version stays readable: an implementation `MUST` ignore them and `MAY` warn about them. Fairspec File Dialect has no extension mechanism: such properties carry no meaning.
+Properties not defined by this specification are allowed, so that a descriptor written for a later version stays readable: an implementation `MUST` ignore them and `MAY` warn about them. FairSpec File Dialect has no extension mechanism: such properties carry no meaning.
 
 ## Comparison
 

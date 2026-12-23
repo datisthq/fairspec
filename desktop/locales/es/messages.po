@@ -132,8 +132,8 @@ msgid "Check data values against schema specifications for quality, consistency,
 msgstr "Verifique los valores de datos según las especificaciones del esquema para comprobar la calidad, la coherencia y las violaciones de restricciones"
 
 #: helpers/help.ts
-msgid "Checks a dataset descriptor against the Fairspec specification and confirms that every resource it references is consistent"
-msgstr "Comprueba un descriptor de conjunto de datos con la especificación Fairspec y confirma que todos los recursos a los que hace referencia son coherentes"
+msgid "Checks a dataset descriptor against the FairSpec specification and confirms that every resource it references is consistent"
+msgstr "Comprueba un descriptor de conjunto de datos con la especificación FairSpec y confirma que todos los recursos a los que hace referencia son coherentes"
 
 #: helpers/help.ts
 msgid "Checks structured data against a data schema"
@@ -298,12 +298,12 @@ msgid "Failures are grouped by error type, so the problem that dominates is visi
 msgstr "Los fallos se agrupan por tipo de error, de modo que el problema predominante se ve de un vistazo"
 
 #: helpers/help.ts
-msgid "Fairspec describes datasets, tabular data and files with plain JSON descriptors, so that data can be published with enough structure to be checked. This application validates those descriptors and the data they point at, and infers them from data you already have, all on your own machine"
-msgstr "Fairspec describe conjuntos de datos, datos tabulares y archivos mediante sencillos descriptores JSON, de modo que los datos puedan publicarse con estructura suficiente para ser comprobados. Esta aplicación valida esos descriptores y los datos a los que apuntan, y los infiere a partir de datos que ya tiene, todo en su propia máquina"
+msgid "FairSpec describes datasets, tabular data and files with plain JSON descriptors, so that data can be published with enough structure to be checked. This application validates those descriptors and the data they point at, and infers them from data you already have, all on your own machine"
+msgstr "FairSpec describe conjuntos de datos, datos tabulares y archivos mediante sencillos descriptores JSON, de modo que los datos puedan publicarse con estructura suficiente para ser comprobados. Esta aplicación valida esos descriptores y los datos a los que apuntan, y los infiere a partir de datos que ya tiene, todo en su propia máquina"
 
 #: components/layout/Logo.tsx
-msgid "Fairspec Desktop"
-msgstr "Fairspec Desktop"
+msgid "FairSpec Desktop"
+msgstr "FairSpec Desktop"
 
 #: components/layout/Menu.tsx
 #: helpers/help.ts

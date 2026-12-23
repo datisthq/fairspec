@@ -1,6 +1,6 @@
 [package]
 name = "fairspec-terminal"
-description = "Fairspec terminal: the fairspec command-line interface"
+description = "FairSpec terminal: the fairspec command-line interface"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

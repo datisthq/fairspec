@@ -7,7 +7,7 @@ export function Banner() {
           click target, and `group-hover` moves the arrow from anywhere on it. */}
       <div className="group relative mx-auto flex max-w-6xl items-center justify-center gap-2 px-4 py-2 text-center font-mono text-xs tracking-wide sm:px-6">
         <span className="min-w-0 truncate">
-          <span className="hidden sm:inline">Fairspec is in technical preview</span>
+          <span className="hidden sm:inline">FairSpec is in technical preview</span>
           <span className="sm:hidden">Technical preview</span>
         </span>
         <span aria-hidden className="opacity-60">

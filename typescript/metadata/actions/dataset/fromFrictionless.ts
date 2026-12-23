@@ -18,7 +18,7 @@ const CONTRIBUTOR_TYPES: Record<string, string> = {
 }
 
 /**
- * Convert a Frictionless Data Package to a Fairspec Dataset descriptor
+ * Convert a Frictionless Data Package to a FairSpec Dataset descriptor
  * A resource's `schema` or `dialect` path stays a path
  */
 export function convertDatasetFromFrictionless(

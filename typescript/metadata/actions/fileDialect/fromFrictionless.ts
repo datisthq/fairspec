@@ -17,8 +17,8 @@ const FORMATS: Record<string, string> = {
 }
 
 /**
- * Convert a Frictionless Table Dialect to a Fairspec File Dialect descriptor
- * Returns undefined for a format Fairspec does not read as a table; without a format, a
+ * Convert a Frictionless Table Dialect to a FairSpec File Dialect descriptor
+ * Returns undefined for a format FairSpec does not read as a table; without a format, a
  * standalone dialect takes the one its keys belong to
  */
 export function convertFileDialectFromFrictionless(

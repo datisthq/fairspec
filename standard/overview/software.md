@@ -4,10 +4,10 @@ path: /overview/software/
 order: 2
 ---
 
-Fairspec ships with a software ecosystem so you can adopt the standard from your language of choice, your AI assistant, or a desktop UI.
+FairSpec ships with a software ecosystem so you can adopt the standard from your language of choice, your AI assistant, or a desktop UI.
 
 :::card{title="Python" icon="file-code" href="/python/getting-started/"}
-Validate, infer, and query Fairspec descriptors from Python. Built on top of the data ecosystem with first-class support for pandas and Polars DataFrames.
+Validate, infer, and query FairSpec descriptors from Python. Built on top of the data ecosystem with first-class support for pandas and Polars DataFrames.
 :::
 
 :::card{title="TypeScript" icon="braces" href="/typescript/getting-started/"}
@@ -23,7 +23,7 @@ The `fairspec` command, shipped by the Python, TypeScript and Rust packages. Val
 :::
 
 :::card{title="MCP Server" icon="sparkles" href="/mcp-server/"}
-Connects AI assistants to the Fairspec framework over the Model Context Protocol. Lets your editor or chat validate datasets, infer schemas, and query tables in plain language.
+Connects AI assistants to the FairSpec framework over the Model Context Protocol. Lets your editor or chat validate datasets, infer schemas, and query tables in plain language.
 :::
 
 :::card{title="Desktop" icon="layout-dashboard" href="/desktop/"}

@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: Fairspec TypeScript
-abstract: TypeScript implementation of the Fairspec data management framework.
+title: FairSpec TypeScript
+abstract: TypeScript implementation of the FairSpec data management framework.
 authors:
   - family-names: Karev
     given-names: Evgeny

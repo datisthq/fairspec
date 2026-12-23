@@ -6,7 +6,7 @@ use crate::actions::frictionless::value::{get_list, get_non_empty_list, get_text
 use crate::actions::resource::to_frictionless::{convert_resource_to_frictionless, get_first_text};
 use crate::actions::rights::to_frictionless::convert_rights_to_frictionless;
 
-/// Convert a denormalized Fairspec Dataset to a Frictionless Data Package descriptor
+/// Convert a denormalized FairSpec Dataset to a Frictionless Data Package descriptor
 /// Its resources' `tableSchema` and `fileDialect` must already be objects, not paths
 pub fn convert_dataset_to_frictionless(dataset: &Descriptor) -> Result<Descriptor> {
     let mut frictionless_package = Descriptor::new();

@@ -48,7 +48,7 @@ const ITEM_TYPES: Record<string, string> = {
 }
 
 /**
- * Convert a Frictionless Table Schema to a Fairspec Table Schema descriptor
+ * Convert a Frictionless Table Schema to a FairSpec Table Schema descriptor
  */
 export function convertTableSchemaFromFrictionless(
   schema: FrictionlessSchema,
@@ -97,7 +97,7 @@ export function convertTableSchemaFromFrictionless(
 
   tableSchema.properties = properties
 
-  // Fairspec formats already read an empty cell as null, Frictionless's default `[""]`
+  // FairSpec formats already read an empty cell as null, Frictionless's default `[""]`
   const missingValues = schema.missingValues ?? []
   const isDefault = missingValues.length === 1 && missingValues[0] === ""
   if (missingValues.length > 0 && !isDefault) tableSchema.missingValues = missingValues

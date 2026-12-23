@@ -42,7 +42,7 @@ const FRICTIONLESS_DIALECT_KEYS: [&str; 18] = [
 ];
 
 /// Whether a descriptor is the Frictionless counterpart of a Dataset, Table Schema or
-/// File Dialect, judged by its content; a Fairspec `$schema` always wins
+/// File Dialect, judged by its content; a FairSpec `$schema` always wins
 pub fn get_is_frictionless_descriptor(descriptor: &Descriptor, kind: FrictionlessKind) -> bool {
     let schema = descriptor
         .get("$schema")
@@ -82,7 +82,7 @@ pub fn get_is_frictionless_descriptor(descriptor: &Descriptor, kind: Frictionles
     }
 }
 
-/// Convert a Frictionless descriptor to its Fairspec counterpart, with the mapping that
+/// Convert a Frictionless descriptor to its FairSpec counterpart, with the mapping that
 /// points errors about the result back at the original
 /// A descriptor the Frictionless model cannot read comes back as metadata errors instead
 pub fn convert_descriptor_from_frictionless(

@@ -4,7 +4,7 @@ import ckanPackageFixture from "./fixtures/ckan-dataset.json" with { type: "json
 import { convertDatasetFromCkan } from "../fromCkan.ts"
 
 describe("convertDatasetFromCkan", () => {
-  it("converts a CKAN dataset to a Fairspec Dataset", () => {
+  it("converts a CKAN dataset to a FairSpec Dataset", () => {
     const ckanDataset = ckanPackageFixture as CkanDataset
 
     const result = convertDatasetFromCkan(ckanDataset)

@@ -4,8 +4,8 @@ use serde_json::Value;
 use crate::actions::frictionless::mapping::FrictionlessRecorder;
 use crate::actions::frictionless::value::{copy_value, get_is_truthy};
 
-/// Convert a Frictionless Table Dialect to a Fairspec File Dialect descriptor
-/// Returns None for a format Fairspec does not read as a table; without a format, a
+/// Convert a Frictionless Table Dialect to a FairSpec File Dialect descriptor
+/// Returns None for a format FairSpec does not read as a table; without a format, a
 /// standalone dialect takes the one its keys belong to
 pub fn convert_file_dialect_from_frictionless(
     dialect: Option<&Descriptor>,

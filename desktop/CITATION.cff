@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: Fairspec Application
-abstract: Fairspec Application is a visual tool for managing and validating tabular and structured data.
+title: FairSpec Application
+abstract: FairSpec Application is a visual tool for managing and validating tabular and structured data.
 authors:
   - family-names: Karev
     given-names: Evgeny

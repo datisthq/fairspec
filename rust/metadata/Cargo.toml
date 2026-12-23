@@ -1,6 +1,6 @@
 [package]
 name = "fairspec-metadata"
-description = "Fairspec metadata: models, profiles and descriptor validation"
+description = "FairSpec metadata: models, profiles and descriptor validation"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

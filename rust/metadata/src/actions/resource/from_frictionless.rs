@@ -11,7 +11,7 @@ use crate::actions::table_schema::from_frictionless::convert_table_schema_from_f
 
 const HASH_TYPES: [&str; 4] = ["md5", "sha1", "sha256", "sha512"];
 
-/// Convert a Frictionless Data Resource to a Fairspec Resource descriptor
+/// Convert a Frictionless Data Resource to a FairSpec Resource descriptor
 /// A `schema` or `dialect` path stays a path; loading it converts the file it names
 pub fn convert_resource_from_frictionless(
     frictionless_resource: &Descriptor,

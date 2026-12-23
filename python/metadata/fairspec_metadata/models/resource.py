@@ -42,7 +42,7 @@ class Resource(Datacite):
     )
     tableSchema: Union[Path, TableSchema] | None = Field(
         default=None,
-        description="A path to a Table Schema or an object with the Table Schema. The Table Schema must be compatible with the Fairspec Table specification.",
+        description="A path to a Table Schema or an object with the Table Schema. The Table Schema must be compatible with the FairSpec Table specification.",
     )
     unstable_customMetadata: dict[str, Any] | None = Field(
         default=None,
@@ -50,7 +50,7 @@ class Resource(Datacite):
     )
 
     # TypeScript converts an inline Frictionless object when it resolves one; a model
-    # here could not hold it, as neither a Fairspec dialect nor schema reads its keys
+    # here could not hold it, as neither a FairSpec dialect nor schema reads its keys
     @field_validator("fileDialect", "tableSchema", mode="before")
     @classmethod
     def convert_frictionless_descriptor(

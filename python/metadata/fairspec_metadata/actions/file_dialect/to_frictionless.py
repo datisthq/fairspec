@@ -31,7 +31,7 @@ COPIED_KEYS = (
 def convert_file_dialect_to_frictionless(
     file_dialect: Descriptor,
 ) -> tuple[str, Descriptor] | None:
-    """Convert a Fairspec File Dialect to a Frictionless resource format and Table Dialect"""
+    """Convert a FairSpec File Dialect to a Frictionless resource format and Table Dialect"""
     format = file_dialect.get("format")
     if format not in BUILTIN_FORMATS:
         return None

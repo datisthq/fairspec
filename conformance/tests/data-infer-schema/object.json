@@ -1,7 +1,7 @@
 [
   {
     "description": "flat object",
-    "comment": "The spec does not define data schema inference; the TypeScript shape is the reference: types and properties only, no required list and no $schema. A $schema, if emitted, must name a Fairspec data schema profile or draft 2020-12",
+    "comment": "The spec does not define data schema inference; the TypeScript shape is the reference: types and properties only, no required list and no $schema. A $schema, if emitted, must name a FairSpec data schema profile or draft 2020-12",
     "specification": ["https://fairspec.org/specs/data-schema/#profile"],
     "format": "json",
     "tests": [

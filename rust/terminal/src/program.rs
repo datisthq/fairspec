@@ -33,7 +33,7 @@ use crate::models::output::Exit;
 pub fn create_program(console: &Console) -> fireargs::Program {
     fireargs::program()
         .name("fairspec")
-        .description("Fairspec Rust is a fast data management framework built on top of the Fairspec standard and Polars DataFrames")
+        .description("FairSpec Rust is a fast data management framework built on top of the FairSpec standard and Polars DataFrames")
         .program("dataset", create_dataset_program(console))
         .program("table", create_table_program(console))
         .program("data", create_data_program(console))

@@ -38,7 +38,7 @@ def convert_resource_from_frictionless(
     *,
     record: FrictionlessRecorder = skip_frictionless_record,
 ) -> Descriptor:
-    """Convert a Frictionless Data Resource to a Fairspec Resource descriptor
+    """Convert a Frictionless Data Resource to a FairSpec Resource descriptor
 
     A `schema` or `dialect` path stays a path; loading it converts the file it names
     """

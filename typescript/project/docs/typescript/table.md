@@ -334,7 +334,7 @@ const writable = await denormalizeTable(table, schema, {
 
 ## Table Schema
 
-Define schemas as plain JSON-compatible objects. Column types match the Fairspec Table Schema specification.
+Define schemas as plain JSON-compatible objects. Column types match the FairSpec Table Schema specification.
 
 ```ts
 import type { TableSchema } from "fairspec"

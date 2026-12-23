@@ -1,6 +1,6 @@
 [package]
 name = "fairspec"
-description = "Fairspec: a fast data management framework built on the Fairspec standard and Polars"
+description = "FairSpec: a fast data management framework built on the FairSpec standard and Polars"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

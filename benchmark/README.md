@@ -1,14 +1,14 @@
 # Benchmark
 
-How fast, and in how much memory, Fairspec validates a large CSV table — its Python,
+How fast, and in how much memory, FairSpec validates a large CSV table — its Python,
 TypeScript and Rust libraries side by side with other validators, all checking the same generated data
 against the same Table Schema:
 
 | tool                | how it runs                                                                      |
 | ------------------- | -------------------------------------------------------------------------------- |
-| Fairspec Python     | `validate_table` from `fairspec/validate.py`, in the `python/` venv              |
-| Fairspec TypeScript | `validateTable` from `fairspec/validate.ts`, on the workspace build              |
-| Fairspec Rust       | `validate_table` from `fairspec/rust/`, the `build:dist` build of `rust/library` |
+| FairSpec Python     | `validate_table` from `fairspec/validate.py`, in the `python/` venv              |
+| FairSpec TypeScript | `validateTable` from `fairspec/validate.ts`, on the workspace build              |
+| FairSpec Rust       | `validate_table` from `fairspec/rust/`, the `build:dist` build of `rust/library` |
 | frictionless-py     | `frictionless.validate` with the schema translated                               |
 | qsv                 | `qsv validate` with the schema translated to JSON Schema                         |
 | pandera (polars)    | a `pandera.polars` schema with coercion, over a read frame                       |
@@ -21,21 +21,21 @@ against the same Table Schema:
 | datacontract-cli    | an ODCS data contract tested against a DuckDB view of the CSV                    |
 | CSV Validator       | the UK National Archives validator with a CSV Schema 1.1 file                    |
 
-Every rival takes a declarative schema, as Fairspec does; libraries of hand-written checks
+Every rival takes a declarative schema, as FairSpec does; libraries of hand-written checks
 (Deequ, cuallee, plain SQL) are out of scope. The Python ones live in `rivals/`, a uv project of
-its own, so their dependencies never reach the Fairspec packages; qsv and CSV Validator (Java)
+its own, so their dependencies never reach the FairSpec packages; qsv and CSV Validator (Java)
 are downloaded by `setup:rivals`, which needs `java` on the PATH. Linux only: memory is the peak
 anonymous memory of the tool's processes, sampled from `/proc` (memory-mapped pages of the input
 are excluded, so polars and qsv compare fairly), and the cap comes from `systemd-run`.
 
-Time leaves out interpreter start and imports: every script that calls a library (both Fairspec
+Time leaves out interpreter start and imports: every script that calls a library (both FairSpec
 adapters and every rival in `rivals/`) starts its clock after its imports and prints
 `{"errorCount", "elapsedMs"}`. qsv and CSV Validator are CLIs and are timed as whole processes.
 
 ## Usage
 
 ```bash
-pnpm -C python setup && pnpm -C typescript build   # the two Fairspec libraries
+pnpm -C python setup && pnpm -C typescript build   # the two FairSpec libraries
 pnpm -C benchmark setup:rivals                     # uv sync rivals/, download qsv and CSV Validator
 pnpm -C benchmark measure --case nyc-311 --size 1GB
 pnpm -C benchmark show:report                      # .cache/report.html

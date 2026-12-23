@@ -5,7 +5,7 @@ description: Use when working in typescript/ — the fairspec and @fairspec/* np
 
 # TypeScript
 
-The `typescript/` section is a data management framework built on the Fairspec standard and
+The `typescript/` section is a data management framework built on the FairSpec standard and
 Polars DataFrames: metadata models, a table engine with per-format plugins, dataset source
 plugins, a CLI and an MCP server.
 

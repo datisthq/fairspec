@@ -13,7 +13,7 @@ static DOI_PREFIX: LazyLock<Regex> =
 static DOI: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^10[.][0-9]{4,9}[/][^\s]+$").expect("valid regex"));
 
-/// Convert a Frictionless Data Package to a Fairspec Dataset descriptor
+/// Convert a Frictionless Data Package to a FairSpec Dataset descriptor
 /// A resource's `schema` or `dialect` path stays a path
 pub fn convert_dataset_from_frictionless(
     frictionless_package: &Descriptor,

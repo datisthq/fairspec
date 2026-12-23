@@ -1,10 +1,10 @@
-# Fairspec Rust
+# FairSpec Rust
 
-This guide will help you get started with Fairspec Rust. If you are new to the core framework's technologies, please take a look at the [Fairspec standard](https://fairspec.org/) and [Polars DataFrames](https://pola.rs/) documentation.
+This guide will help you get started with FairSpec Rust. If you are new to the core framework's technologies, please take a look at the [FairSpec standard](https://fairspec.org/) and [Polars DataFrames](https://pola.rs/) documentation.
 
 ## Platforms
 
-Fairspec Rust is a single `fairspec` binary — the [terminal](/rust/terminal/) and the [MCP server](/mcp-server/) — and a library of crates. Prebuilt binaries are published for:
+FairSpec Rust is a single `fairspec` binary — the [terminal](/rust/terminal/) and the [MCP server](/mcp-server/) — and a library of crates. Prebuilt binaries are published for:
 
 - **Linux** x64 and arm64, glibc and musl (Alpine)
 - **macOS** x64 and arm64

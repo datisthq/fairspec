@@ -3,7 +3,7 @@ use super::common::parse_list;
 #[fireargs::input]
 #[derive(Debug, Clone, Default)]
 pub struct DialectParams {
-    /// path to a Dialect descriptor, Fairspec or Frictionless
+    /// path to a Dialect descriptor, FairSpec or Frictionless
     #[fireargs(help_group = "Dialect")]
     pub dialect: Option<String>,
     /// format type (csv, json, xlsx, etc)

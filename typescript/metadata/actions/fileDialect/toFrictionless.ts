@@ -14,7 +14,7 @@ const BUILTIN_FORMATS = [
 ]
 
 /**
- * Convert a Fairspec File Dialect to a Frictionless resource format and Table Dialect
+ * Convert a FairSpec File Dialect to a Frictionless resource format and Table Dialect
  */
 export function convertFileDialectToFrictionless(fileDialect: FileDialect) {
   if (!BUILTIN_FORMATS.includes(fileDialect.format)) return undefined

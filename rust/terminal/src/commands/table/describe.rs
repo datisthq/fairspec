@@ -26,7 +26,7 @@ pub struct DescribeTableInput {
     pub dialect: DialectParams,
     #[fireargs(flatten)]
     pub table_schema_params: TableSchemaParams,
-    /// path to a Table Schema descriptor, Fairspec or Frictionless
+    /// path to a Table Schema descriptor, FairSpec or Frictionless
     #[fireargs(help_group = "Table Schema")]
     pub schema: Option<String>,
 }

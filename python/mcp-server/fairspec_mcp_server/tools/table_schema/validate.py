@@ -22,6 +22,6 @@ def validate_table_schema_tool(
     ],
     maxErrors: MaxErrors = None,
 ) -> ValidateTableSchemaResult:
-    """Validate a table schema against the Fairspec Table Schema specification. Returns validation report with errors if any."""
+    """Validate a table schema against the FairSpec Table Schema specification. Returns validation report with errors if any."""
     report, truncated = limit_report(validate_table_schema(source), max_errors=maxErrors)
     return ValidateTableSchemaResult(report=report, truncated=truncated)

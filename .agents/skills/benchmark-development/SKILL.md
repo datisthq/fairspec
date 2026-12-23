@@ -1,11 +1,11 @@
 ---
 name: benchmark-development
-description: Use when working in benchmark/ — speed and memory of both Fairspec libraries against other validators on generated data. Covers commands, profiles and faults, the correctness gate, the rival adapters and their traps, and publishing the report.
+description: Use when working in benchmark/ — speed and memory of both FairSpec libraries against other validators on generated data. Covers commands, profiles and faults, the correctness gate, the rival adapters and their traps, and publishing the report.
 ---
 
 # Benchmark
 
-`benchmark/` measures table validation in both Fairspec libraries against eleven other validators
+`benchmark/` measures table validation in both FairSpec libraries against eleven other validators
 (frictionless-py, qsv, pandera on polars and on DuckDB, dataframely, pointblank, Great
 Expectations, patito, Soda Core, datacontract-cli, CSV Validator). It ships nothing
 and is not a release component: its commits are `chore(benchmark)`. `benchmark/README.md` is the
@@ -17,7 +17,7 @@ user reference; this skill is how to change it without making the numbers lie.
   `test:unit` and `test` chains include it. Nothing here runs a real tool, and the section has
   no CI job by decision: its numbers need a fixed, idle machine, not a shared runner
 - `pnpm -C benchmark setup:rivals` — `uv sync --frozen` in `rivals/` and the pinned qsv binary
-  into .cache/bin/. The Fairspec adapters (`fairspec/validate.{py,ts}`) need `pnpm -C python setup` and `pnpm -C typescript build`; the Rust one (`fairspec/rust/`, a member of the `rust/` workspace so it shares its polars patch, profile and CPU flags) is built by its tool with `pnpm -C rust build:dist` before each run, so it never goes stale; that needs the pinned nightly toolchain (`rustup toolchain install nightly-2026-09-01`). Rust runs on the streaming engine like Python; on the in-memory engine it held 2.8GB per GB
+  into .cache/bin/. The FairSpec adapters (`fairspec/validate.{py,ts}`) need `pnpm -C python setup` and `pnpm -C typescript build`; the Rust one (`fairspec/rust/`, a member of the `rust/` workspace so it shares its polars patch, profile and CPU flags) is built by its tool with `pnpm -C rust build:dist` before each run, so it never goes stale; that needs the pinned nightly toolchain (`rustup toolchain install nightly-2026-09-01`). Rust runs on the streaming engine like Python; on the in-memory engine it held 2.8GB per GB
 - `pnpm -C benchmark measure` — narrowed with `--case`, `--size`, `--tool`; set `--runs 1 --warmup 0`
   and a `--timeout` for multi-gigabyte sizes, and `--memory-max` below what the machine has free
 - `fairspec-typescript` runs on `process.execPath`, and `pnpm` (through the vite-plus shim and
@@ -25,7 +25,7 @@ user reference; this skill is how to change it without making the numbers lie.
   `benchmark/` with Node 26 first on `PATH`. On Node 24 nodejs-polars `mapBatches` costs ~0.35s
   per GB in full GCs
 - `pnpm -C benchmark show:report` — merges `.cache/results/`, latest result per case, size and tool
-- After a Fairspec change, re-measure only the tools that changed
+- After a FairSpec change, re-measure only the tools that changed
   (`--tool fairspec-python --tool fairspec-typescript --tool fairspec-rust`); unchanged rivals carry over in the
   report. Rerunning them burns an hour at large sizes and only adds noise
 - `pnpm -C benchmark generate:data` — a dataset alone; at ~55 MB/s, 10GB takes about three minutes
@@ -79,7 +79,7 @@ and leaves it out of the validator count and the fastest-rival tile.
   absolute `--schema` path)
 - Time excludes imports: script adapters start the clock after them (`read_arguments` in
   `rivals/common.py`) and print `elapsedMs`, which `Tool.readElapsedMs` reads in place of wall
-  time. Benchmark Fairspec through its library API, never its CLI: a CLI pays start-up the
+  time. Benchmark FairSpec through its library API, never its CLI: a CLI pays start-up the
   library rivals do not. Only true CLIs (qsv, CSV Validator) are timed whole
 - frictionless imports every module on `sys.path` named `frictionless_*` as a plugin, which ran
   an adapter twice; adapters are `validate_<name>.py` behind `if __name__ == "__main__"`
@@ -115,7 +115,7 @@ and leaves it out of the validator count and the fastest-rival tile.
   the tool's process tree, sampled every 50 ms; `peakRssMb` stays in the results only for
   reference
 - nodejs-polars links jemalloc since 0.26.2, as py-polars does. On 0.26.1's glibc malloc
-  Fairspec TypeScript's memory was bimodal at 10GB (2.2–7.7GB): glibc fragments under the
+  FairSpec TypeScript's memory was bimodal at 10GB (2.2–7.7GB): glibc fragments under the
   streaming engine. A high TypeScript reading on 0.26.2 or later is not that; look for a
   regression. A source build with py-polars' x86-64-v3 `RUSTFLAGS` gained ~10% on 0.26.1
 - A partial tool's bars are a lighter gray (`--partial`) than the full rivals'
@@ -127,8 +127,8 @@ The published comparison is a `.humans/` page: `pnpm -C benchmark show:report --
 full run of the case on an otherwise idle machine; a partial or noisy run is not published.
 A bare `show:report` merges every file in the results cache, so stale sizes, renamed tools and
 partial reruns resurface on the page: pass the result files explicitly, the rivals' files the
-current page was built from plus the new Fairspec runs. Nothing else records that list, so
-the publishing commit's body names every result file. Re-run a Fairspec number that moves
+current page was built from plus the new FairSpec runs. Nothing else records that list, so
+the publishing commit's body names every result file. Re-run a FairSpec number that moves
 far from its last review before publishing it; a single cold 10GB run under load is noise
 
 The landing page copies the 10GB numbers by hand into `.livemark/routes/index.tsx`: the hero's

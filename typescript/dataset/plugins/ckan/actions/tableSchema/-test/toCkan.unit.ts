@@ -6,7 +6,7 @@ import { convertTableSchemaFromCkan } from "../fromCkan.ts"
 import { convertTableSchemaToCkan } from "../toCkan.ts"
 
 describe("convertTableSchemaToCkan", () => {
-  it("converts a Fairspec table schema to a CKAN schema", () => {
+  it("converts a FairSpec table schema to a CKAN schema", () => {
     const schema: TableSchema = {
       properties: {
         id: {
@@ -250,7 +250,7 @@ describe("convertTableSchemaToCkan", () => {
     }
   })
 
-  it("performs a round-trip conversion (CKAN → Fairspec → CKAN)", () => {
+  it("performs a round-trip conversion (CKAN → FairSpec → CKAN)", () => {
     const originalCkanSchema = ckanSchemaFixture as CkanSchema
 
     const fairspecSchema = convertTableSchemaFromCkan(originalCkanSchema)

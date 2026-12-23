@@ -61,10 +61,10 @@ export const Route = createFileRoute("/cli-tool/")({
   component: CliToolPage,
   head: () => ({
     meta: [
-      { title: "Fairspec CLI" },
+      { title: "FairSpec CLI" },
       {
         name: "description",
-        content: "Command-line interface for the Fairspec data management framework.",
+        content: "Command-line interface for the FairSpec data management framework.",
       },
     ],
   }),
@@ -80,10 +80,10 @@ function CliToolPage() {
       <main className="flex flex-col">
         <Hero
           eyebrow="Open source · MIT License"
-          title="Fairspec CLI"
+          title="FairSpec CLI"
           lede={
             <>
-              Bring the <strong className="text-foreground">Fairspec</strong> data
+              Bring the <strong className="text-foreground">FairSpec</strong> data
               management framework to your shell. Validate datasets, infer schemas, and
               query tables — from scripts, CI pipelines, or an interactive terminal.
             </>

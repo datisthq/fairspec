@@ -31,7 +31,7 @@ const tools = [
 ]
 
 /**
- * Create the Fairspec MCP server with every tool registered.
+ * Create the FairSpec MCP server with every tool registered.
  */
 export function createServer() {
   const server = new McpServer({ name: "fairspec", version: packageJson.version })
@@ -52,7 +52,7 @@ export function createServer() {
 }
 
 /**
- * Serve the Fairspec MCP server over stdio. Remote fetches reach only public hosts unless
+ * Serve the FairSpec MCP server over stdio. Remote fetches reach only public hosts unless
  * FAIRSPEC_HOST_POLICY is set.
  */
 export async function startServer() {

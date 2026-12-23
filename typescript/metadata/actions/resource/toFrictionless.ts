@@ -6,7 +6,7 @@ import type { Resource } from "../../models/resource.ts"
 import { inferResourceName } from "./infer.ts"
 
 /**
- * Convert a denormalized Fairspec Resource to a Frictionless Data Resource descriptor
+ * Convert a denormalized FairSpec Resource to a Frictionless Data Resource descriptor
  * Its `tableSchema` and `fileDialect` must already be objects, not paths
  */
 export function convertResourceToFrictionless(

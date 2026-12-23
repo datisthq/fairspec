@@ -35,7 +35,7 @@
     ]
   },
   {
-    "description": "a data schema declaring a Fairspec Data Schema profile",
+    "description": "a data schema declaring a FairSpec Data Schema profile",
     "comment": "The profile is the 2020-12 dialect, so its formats are asserted as without $schema",
     "specification": [
       "https://fairspec.org/specs/data-schema/#profile",

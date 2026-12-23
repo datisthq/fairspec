@@ -14,7 +14,7 @@ class Dataset(Datacite):
     profile: str | None = Field(
         default=None,
         alias="$schema",
-        description="Fairspec Dataset profile url.",
+        description="FairSpec Dataset profile url.",
     )
     resources: list[Resource] | None = Field(
         default=None,

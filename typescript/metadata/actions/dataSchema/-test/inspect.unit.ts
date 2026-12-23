@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { inspectDataSchema } from "../inspect.ts"
 
 describe("inspectDataSchema", () => {
-  it("accepts the 2020-12 dialect and a Fairspec profile", () => {
+  it("accepts the 2020-12 dialect and a FairSpec profile", () => {
     for (const $schema of [
       "https://json-schema.org/draft/2020-12/schema",
       "https://fairspec.org/profiles/1.0.0/data-schema.json",

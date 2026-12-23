@@ -54,7 +54,7 @@ const VERBATIM_KEYS: [&str; 5] = [
     "categories",
 ];
 
-/// Convert a Frictionless Table Schema to a Fairspec Table Schema descriptor
+/// Convert a Frictionless Table Schema to a FairSpec Table Schema descriptor
 pub fn convert_table_schema_from_frictionless(
     schema: &Descriptor,
     record: Option<&mut FrictionlessRecorder>,
@@ -130,7 +130,7 @@ pub fn convert_table_schema_from_frictionless(
 
     table_schema.insert("properties".to_string(), Value::Object(properties));
 
-    // Fairspec formats already read an empty cell as null, Frictionless's default `[""]`
+    // FairSpec formats already read an empty cell as null, Frictionless's default `[""]`
     if let Some(missing_values) = get_non_empty_list(schema, "missingValues") {
         let is_default = missing_values.len() == 1 && missing_values[0] == json!("");
         if !is_default {

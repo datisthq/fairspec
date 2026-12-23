@@ -58,11 +58,11 @@ export const Route = createFileRoute("/desktop/")({
   component: ApplicationPage,
   head: () => ({
     meta: [
-      { title: "Fairspec Desktop" },
+      { title: "FairSpec Desktop" },
       {
         name: "description",
         content:
-          "Visual tool for validating and inferring Fairspec descriptors for tabular and structured data.",
+          "Visual tool for validating and inferring FairSpec descriptors for tabular and structured data.",
       },
     ],
   }),
@@ -78,11 +78,11 @@ function ApplicationPage() {
       <main className="flex flex-col">
         <Hero
           eyebrow="Technical preview"
-          title="Fairspec Desktop"
+          title="FairSpec Desktop"
           lede={
             <>
               Visual tool for validating and inferring{" "}
-              <strong className="text-foreground">Fairspec</strong> descriptors. Point it
+              <strong className="text-foreground">FairSpec</strong> descriptors. Point it
               at your data and get a report — no code required.
             </>
           }
@@ -123,7 +123,7 @@ function ApplicationPage() {
         />
         <LandingSection
           title="Tools"
-          lede="Nine tools across the four Fairspec surfaces the application covers: datasets, tables, data, and files."
+          lede="Nine tools across the four FairSpec surfaces the application covers: datasets, tables, data, and files."
         >
           <FeatureGrid features={tools} />
         </LandingSection>
@@ -407,7 +407,7 @@ const tools: Point[] = [
     icon: CheckCircle2,
     title: "Validate Dataset",
     description:
-      "Checks a dataset descriptor against the Fairspec specification and verifies that every resource it references is consistent. Reports each violation with the exact location in the descriptor.",
+      "Checks a dataset descriptor against the FairSpec specification and verifies that every resource it references is consistent. Reports each violation with the exact location in the descriptor.",
   },
   {
     icon: Search,
@@ -472,7 +472,7 @@ const codePoints: Point[] = [
     icon: Code,
     title: "Python",
     description:
-      "Validate, infer, and query Fairspec descriptors from Python, with first-class support for pandas and Polars DataFrames.",
+      "Validate, infer, and query FairSpec descriptors from Python, with first-class support for pandas and Polars DataFrames.",
   },
   {
     icon: CodeXml,

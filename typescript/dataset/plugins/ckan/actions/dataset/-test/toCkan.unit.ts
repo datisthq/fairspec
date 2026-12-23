@@ -6,7 +6,7 @@ import { convertDatasetFromCkan } from "../fromCkan.ts"
 import { convertDatasetToCkan } from "../toCkan.ts"
 
 describe("convertDatasetToCkan", () => {
-  it("converts a Fairspec Dataset to a CKAN dataset", () => {
+  it("converts a FairSpec Dataset to a CKAN dataset", () => {
     const dataset: Dataset = {
       titles: [{ title: "Test Package" }],
       descriptions: [

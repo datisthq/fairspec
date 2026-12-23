@@ -1,4 +1,4 @@
-/// Convert a Frictionless name to a Fairspec resource name (letters, digits and `_`)
+/// Convert a Frictionless name to a FairSpec resource name (letters, digits and `_`)
 pub fn convert_name_from_frictionless(name: &str) -> String {
     name.chars()
         .map(|char| {

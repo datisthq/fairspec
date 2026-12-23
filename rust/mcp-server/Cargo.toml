@@ -1,6 +1,6 @@
 [package]
 name = "fairspec-mcp-server"
-description = "Fairspec MCP server: MCP tools over the library actions, served over stdio"
+description = "FairSpec MCP server: MCP tools over the library actions, served over stdio"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -1,3 +1,3 @@
-# Fairspec Desktop
+# FairSpec Desktop
 
-Fairspec Desktop is a visual tool for managing and validating tabular and structured data.
+FairSpec Desktop is a visual tool for managing and validating tabular and structured data.

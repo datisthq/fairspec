@@ -1,5 +1,5 @@
 ---
-title: Fairspec Catalog
+title: FairSpec Catalog
 label: Catalog
 path: /specs/catalog/
 order: 1
@@ -18,7 +18,7 @@ order: 1
   </tr>
 </table>
 
-Fairspec Catalog is a simple [JSON Lines](https://jsonlines.org/)-based replication format that allows to sync a catalog of Fairspec Datasets. Dynamic search, sorting and similar capabilities are no goals of this specification.
+FairSpec Catalog is a simple [JSON Lines](https://jsonlines.org/)-based replication format that allows to sync a catalog of FairSpec Datasets. Dynamic search, sorting and similar capabilities are no goals of this specification.
 
 ## Language
 
@@ -26,7 +26,7 @@ The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `S
 
 ## Descriptor
 
-A Fairspec Catalog is a [JSON Lines](https://jsonlines.org/) resource with each line represents a [Fairspec Dataset](../dataset) and its last updated time. The dataset locations `MUST` be unique within a catalog, except for the tombstone and entry that share an `upd` as [`del`](#del) sets out, and the datasets `MUST` be sorted by the last updated time in descending order.
+A FairSpec Catalog is a [JSON Lines](https://jsonlines.org/) resource with each line represents a [FairSpec Dataset](../dataset) and its last updated time. The dataset locations `MUST` be unique within a catalog, except for the tombstone and entry that share an `upd` as [`del`](#del) sets out, and the datasets `MUST` be sorted by the last updated time in descending order.
 
 A line with no characters at all is skipped and is not an entry, so an empty file is a valid catalog with no datasets.
 
@@ -44,11 +44,11 @@ For example:
 
 ## Dataset
 
-A catalog entry pointing to a [Fairspec Dataset](../dataset). It `MUST` have the following properties (all required unless otherwise stated):
+A catalog entry pointing to a [FairSpec Dataset](../dataset). It `MUST` have the following properties (all required unless otherwise stated):
 
 ### `loc` [required] [#loc]
 
-URL of the [Fairspec Dataset](../dataset) descriptor. The property `MUST` be an absolute HTTP or HTTPS URL: a [JSON Schema URI](https://json-schema.org/understanding-json-schema/reference/type#resource-identifiers) whose scheme is `http` or `https`, in any case as in [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986#section-3.1).
+URL of the [FairSpec Dataset](../dataset) descriptor. The property `MUST` be an absolute HTTP or HTTPS URL: a [JSON Schema URI](https://json-schema.org/understanding-json-schema/reference/type#resource-identifiers) whose scheme is `http` or `https`, in any case as in [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986#section-3.1).
 
 For example:
 
@@ -91,11 +91,11 @@ For example:
 > [!TIP]
 > Additional properties are allowed.
 
-Properties not defined by this specification are allowed, so that a descriptor written for a later version stays readable: an implementation `MUST` ignore them and `MAY` warn about them. Fairspec Catalog has no extension mechanism: such properties carry no meaning.
+Properties not defined by this specification are allowed, so that a descriptor written for a later version stays readable: an implementation `MUST` ignore them and `MAY` warn about them. FairSpec Catalog has no extension mechanism: such properties carry no meaning.
 
 ## Streaming
 
-Fairspec Catalog is designed to be used in a streaming manner. Because datasets are sorted by their last updated time in descending order, a client `SHOULD` synchronize with a high-water mark: the newest `upd` it has processed. To synchronize, it reads the catalog line-by-line while `upd` is greater than or equal to the mark, and stops at the first line older than the mark; the new mark is the `upd` of the first line. Datasets tied at the mark are read again rather than skipped, since several datasets can share a timestamp and their order is not defined, so processing a dataset a client has already seen `MUST` be harmless. This allows efficient synchronization without processing the entire catalog file.
+FairSpec Catalog is designed to be used in a streaming manner. Because datasets are sorted by their last updated time in descending order, a client `SHOULD` synchronize with a high-water mark: the newest `upd` it has processed. To synchronize, it reads the catalog line-by-line while `upd` is greater than or equal to the mark, and stops at the first line older than the mark; the new mark is the `upd` of the first line. Datasets tied at the mark are read again rather than skipped, since several datasets can share a timestamp and their order is not defined, so processing a dataset a client has already seen `MUST` be harmless. This allows efficient synchronization without processing the entire catalog file.
 
 ## Comparison
 

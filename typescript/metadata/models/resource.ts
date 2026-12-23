@@ -44,7 +44,7 @@ export const Resource = Datacite.extend({
     .union([Path, TableSchema])
     .optional()
     .describe(
-      "A path to a Table Schema or an object with the Table Schema. The Table Schema must be compatible with the Fairspec Table specification.",
+      "A path to a Table Schema or an object with the Table Schema. The Table Schema must be compatible with the FairSpec Table specification.",
     ),
 
   // TODO: remove temporary solution for dataset plugins

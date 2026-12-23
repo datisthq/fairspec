@@ -9,7 +9,7 @@ Every landing hero (`.livemark/routes/{index,cli-tool,mcp-server,desktop}.tsx`) 
 carousel of slides, each paired with a source chip. The home hero passes `aside` instead:
 one fixed `BenchmarkCard` (nyc-311 10GB, full validators only, from
 `.humans/benchmark-nyc-311.html`) that does not change with the slides — refresh its numbers
-when that report is republished. Fairspec's tools live in a terminal or an assistant, so the
+when that report is republished. FairSpec's tools live in a terminal or an assistant, so the
 slides are **terminal sessions written as markup** — never screenshots of text, which shrink
 to unreadable sizes in a narrow column. They live in `.livemark/components/Panes.tsx`:
 

@@ -2,7 +2,7 @@
 
 This file provides guidance to coding agents when working with code in this repository.
 
-Fairspec is one monorepo: the standard, its Python and TypeScript implementations, the desktop
+FairSpec is one monorepo: the standard, its Python and TypeScript implementations, the desktop
 application and the website. This file carries the invariants for all of it; each section's
 conventions live in its skill (see **Skills**) — load it before working there.
 
@@ -24,7 +24,7 @@ The website lives at the root (`livemark.config.ts`, `.livemark/`, `worker.ts`,
 Dot-directories hold non-product code: `.agents/` skills, `.humans/` reports for people (HTML
 by default), `.scripts/` repo-wide guards and scripts, `.release/` release-please config,
 `.livemark/` the website, `.skills/` the user-facing `fairspec-*` skills for agents that use
-Fairspec (changes to them are `docs`).
+FairSpec (changes to them are `docs`).
 
 ## Terminology
 

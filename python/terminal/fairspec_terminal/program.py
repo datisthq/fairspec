@@ -76,7 +76,7 @@ file_program = Program(
 
 program = Program(
     name="fairspec",
-    description="Fairspec Python is a fast data management framework built on top of the Fairspec standard and Polars DataFrames",
+    description="FairSpec Python is a fast data management framework built on top of the FairSpec standard and Polars DataFrames",
     version=version("fairspec-terminal"),
     version_option={"flags": "-v, --version"},
     router={

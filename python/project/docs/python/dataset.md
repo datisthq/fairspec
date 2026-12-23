@@ -28,7 +28,7 @@ A dataset is a collection of related data resources (tables) with:
 - Table Schemas defining the structure of each resource
 - Relationships and foreign keys between resources
 
-Datasets are represented in Python by the `Dataset` model and serialised as JSON descriptors (often named `dataset.json`) following the Fairspec specification.
+Datasets are represented in Python by the `Dataset` model and serialised as JSON descriptors (often named `dataset.json`) following the FairSpec specification.
 
 ```python
 from fairspec import Dataset, Resource, Rights, Title
@@ -77,7 +77,7 @@ For format-specific loaders, use:
 - `load_dataset_from_ckan(url)`
 - `load_dataset_from_frictionless(path)`
 
-A [Frictionless](https://datapackage.org) (v1 or v2) Data Package, Table Schema or Table Dialect is recognised by its content, whatever the file is called, and converted to its Fairspec counterpart wherever Fairspec reads one: a dataset source, a resource's `tableSchema` or `fileDialect`, or the CLI's `--schema` and `--dialect`. A package has resources with `path`, `schema` or `dialect` (or a v1 `profile`), a schema has `fields` and no `properties`, and a dialect has Frictionless keys and no `format`; a descriptor with a Fairspec `$schema` is never converted. Fields allow null unless `constraints.required` is set, schema and dialect paths are loaded relative to the package, and a resource name outside `[a-zA-Z0-9_]` has its other characters replaced by `_`. Errors point back at what the Frictionless descriptor says: its field and key (`/resources/0/schema/fields/2/format`) and its resource names. `load_dataset_from_frictionless` converts a descriptor whatever its content looks like.
+A [Frictionless](https://datapackage.org) (v1 or v2) Data Package, Table Schema or Table Dialect is recognised by its content, whatever the file is called, and converted to its FairSpec counterpart wherever FairSpec reads one: a dataset source, a resource's `tableSchema` or `fileDialect`, or the CLI's `--schema` and `--dialect`. A package has resources with `path`, `schema` or `dialect` (or a v1 `profile`), a schema has `fields` and no `properties`, and a dialect has Frictionless keys and no `format`; a descriptor with a FairSpec `$schema` is never converted. Fields allow null unless `constraints.required` is set, schema and dialect paths are loaded relative to the package, and a resource name outside `[a-zA-Z0-9_]` has its other characters replaced by `_`. Errors point back at what the Frictionless descriptor says: its field and key (`/resources/0/schema/fields/2/format`) and its resource names. `load_dataset_from_frictionless` converts a descriptor whatever its content looks like.
 
 ```python
 from fairspec import Resource, validate_dataset, validate_table
@@ -170,7 +170,7 @@ For format-specific saving, use:
 - `save_dataset_to_ckan(dataset, target=...)`
 - `save_dataset_to_frictionless(dataset, target=...)`
 
-Saving to a `datapackage.json` target writes a Frictionless Data Package v2 descriptor; a Frictionless property Fairspec cannot hold, such as `doubleQuote` or `encoding`, is dropped.
+Saving to a `datapackage.json` target writes a Frictionless Data Package v2 descriptor; a Frictionless property FairSpec cannot hold, such as `doubleQuote` or `encoding`, is dropped.
 
 ## Validating a Dataset
 
@@ -194,7 +194,7 @@ else:
 
 `validate_dataset` checks:
 
-- **Descriptor validity** — valid JSON conforming to the Fairspec specification
+- **Descriptor validity** — valid JSON conforming to the FairSpec specification
 - **Resource existence** — all referenced files can be loaded
 - **Schema validation** — each resource validates against its Table Schema
 - **Referential integrity** — foreign-key relationships are valid

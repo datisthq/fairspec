@@ -65,7 +65,7 @@ def get_is_frictionless_descriptor(
     descriptor: Descriptor, *, kind: FrictionlessKind
 ) -> bool:
     """Whether a descriptor is the Frictionless counterpart of a Dataset, Table Schema or
-    File Dialect, judged by its content; a Fairspec `$schema` always wins
+    File Dialect, judged by its content; a FairSpec `$schema` always wins
     """
     schema = descriptor.get("$schema")
     schema = schema if isinstance(schema, str) else ""
@@ -101,7 +101,7 @@ def convert_descriptor_from_frictionless(
     kind: FrictionlessKind,
     root_json_pointer: str | None = None,
 ) -> FrictionlessConversion:
-    """Convert a Frictionless descriptor to its Fairspec counterpart, with the mapping that
+    """Convert a Frictionless descriptor to its FairSpec counterpart, with the mapping that
     points errors about the result back at the original
 
     A descriptor the Frictionless model cannot read comes back as metadata errors instead

@@ -584,7 +584,7 @@
   },
   {
     "description": "a table schema path",
-    "comment": "The Frictionless mapping follows the TypeScript library: a Fairspec schema given as a path is converted inline, since a Frictionless reader cannot read it",
+    "comment": "The Frictionless mapping follows the TypeScript library: a FairSpec schema given as a path is converted inline, since a Frictionless reader cannot read it",
     "dataset": {
       "resources": [
         {

@@ -6,13 +6,13 @@ order: 30
 icon: puzzle
 ---
 
-Fairspec Dataset has a simple yet powerful extension mechanism based on JSON Schema. Extensions allow you to create domain-specific profiles that add custom properties and validation rules while maintaining compatibility with the base specification.
+FairSpec Dataset has a simple yet powerful extension mechanism based on JSON Schema. Extensions allow you to create domain-specific profiles that add custom properties and validation rules while maintaining compatibility with the base specification.
 
 ## How Extensions Work
 
 An extension is a JSON Schema that:
 
-1. References the base Fairspec Dataset schema in an `allOf` property
+1. References the base FairSpec Dataset schema in an `allOf` property
 2. Adds domain-specific properties and constraints
 3. Can be referenced via the `$schema` property in dataset descriptors
 
@@ -59,7 +59,7 @@ The extension schema that enables this:
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Fairspec Spectroscopy Profile",
+  "title": "FairSpec Spectroscopy Profile",
   "allOf": [
     { "$ref": "https://fairspec.org/profiles/1.0.0/dataset.json" },
     { "$ref": "#/$defs/spectroscopyMixin" }

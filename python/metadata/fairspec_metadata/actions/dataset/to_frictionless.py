@@ -20,7 +20,7 @@ ROLES = {
 
 
 def convert_dataset_to_frictionless(dataset: Descriptor) -> Descriptor:
-    """Convert a denormalized Fairspec Dataset to a Frictionless Data Package descriptor
+    """Convert a denormalized FairSpec Dataset to a Frictionless Data Package descriptor
 
     Its resources' `tableSchema` and `fileDialect` must already be objects, not paths
     """

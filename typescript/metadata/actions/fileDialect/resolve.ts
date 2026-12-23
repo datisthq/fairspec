@@ -7,7 +7,7 @@ export async function resolveFileDialect(fileDialect?: FileDialect | string) {
     return undefined
   }
 
-  // A dialect that is not valid never reads a file, Fairspec or Frictionless
+  // A dialect that is not valid never reads a file, FairSpec or Frictionless
   if (typeof fileDialect !== "string") {
     return await assertFileDialect(fileDialect)
   }

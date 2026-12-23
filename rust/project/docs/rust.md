@@ -6,7 +6,7 @@ order: 20
 icon: file-code
 ---
 
-The Rust crates provide a fast data management framework built on the Fairspec standard and Polars DataFrames. They support a wide range of tabular formats — CSV, TSV, JSON, JSONL, XLSX, ODS, Arrow, Parquet, SQLite — plus inline data. Function names are the Python library's, so a Python example translates call by call.
+The Rust crates provide a fast data management framework built on the FairSpec standard and Polars DataFrames. They support a wide range of tabular formats — CSV, TSV, JSON, JSONL, XLSX, ODS, Arrow, Parquet, SQLite — plus inline data. Function names are the Python library's, so a Python example translates call by call.
 
 The pages in this section show how to load, validate, and save tables in each format.
 

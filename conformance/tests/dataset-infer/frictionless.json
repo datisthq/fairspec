@@ -1,7 +1,7 @@
 [
   {
     "description": "frictionless package metadata",
-    "comment": "The Frictionless mapping is not in the spec; it follows the TypeScript library. A Frictionless field allows null unless required, the default missing value \"\" is what a Fairspec format already reads as null, and a name outside [a-zA-Z0-9_] has its other characters replaced by _",
+    "comment": "The Frictionless mapping is not in the spec; it follows the TypeScript library. A Frictionless field allows null unless required, the default missing value \"\" is what a FairSpec format already reads as null, and a name outside [a-zA-Z0-9_] has its other characters replaced by _",
     "datapackage": {
       "profile": "tabular-data-package",
       "name": "fruit-package",
@@ -352,7 +352,7 @@
     },
     "tests": [
       {
-        "description": "map to Fairspec column properties",
+        "description": "map to FairSpec column properties",
         "data": {
           "types.csv": "s;e\n"
         },

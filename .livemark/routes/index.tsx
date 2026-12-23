@@ -131,7 +131,7 @@ function Landing() {
         </LandingSection>
         <ShowcaseSection
           title="One command. A FAIR dataset."
-          lede="Point Fairspec at your files and it describes them: dialect, schema and integrity, ready to cite and validate."
+          lede="Point FairSpec at your files and it describes them: dialect, schema and integrity, ready to cite and validate."
           left={{
             label: "terminal",
             content: (
@@ -266,7 +266,7 @@ const benchmark: Benchmark = {
   title: "Validating a 10 GB CSV",
   caption: "19.4M rows · 41 columns",
   rows: [
-    { tool: "Fairspec", seconds: 11.4, ours: true },
+    { tool: "FairSpec", seconds: 11.4, ours: true },
     { tool: "pandera", seconds: 64.9 },
     { tool: "qsv", seconds: 71.4 },
     { tool: "CSV Validator", seconds: 530.3 },
@@ -286,7 +286,7 @@ const agentPoints: Point[] = [
           npx skills add https://fairspec.org
         </code>{" "}
         teaches Claude Code, Cursor or Codex to explore, infer and validate data with
-        Fairspec.
+        FairSpec.
       </>
     ),
   },
@@ -354,7 +354,7 @@ const tools: Point[] = [
     icon: Code,
     title: "Python",
     description:
-      "Validate, infer, and query Fairspec descriptors from Python, with first-class support for pandas and Polars DataFrames and custom checks in SQL or Polars.",
+      "Validate, infer, and query FairSpec descriptors from Python, with first-class support for pandas and Polars DataFrames and custom checks in SQL or Polars.",
     link: { to: "/$", splat: "python/getting-started" },
   },
   {
@@ -659,9 +659,9 @@ const BENCHMARK_BYTES = 10_022_863_718
 
 // The nyc-311 10GB run in .humans/benchmark-nyc-311.html; complete validators only
 const measures: Measure[] = [
-  { tool: "Fairspec (Rust)", seconds: 11.4, memoryMb: 971, ours: true },
-  { tool: "Fairspec (TypeScript)", seconds: 12.4, memoryMb: 1152, ours: true },
-  { tool: "Fairspec (Python)", seconds: 12.5, memoryMb: 1027, ours: true },
+  { tool: "FairSpec (Rust)", seconds: 11.4, memoryMb: 971, ours: true },
+  { tool: "FairSpec (TypeScript)", seconds: 12.4, memoryMb: 1152, ours: true },
+  { tool: "FairSpec (Python)", seconds: 12.5, memoryMb: 1027, ours: true },
   { tool: "pandera (DuckDB)", seconds: 64.9, memoryMb: 6328 },
   { tool: "qsv", seconds: 71.4, memoryMb: 3849 },
   { tool: "CSV Validator", seconds: 530.3, memoryMb: 3225 },
@@ -736,7 +736,7 @@ function PerformanceStripe() {
               <span>
                 Input megabytes per second and peak memory, median of 2 to 5 runs on an
                 AMD Ryzen 5 PRO 7545U. Every finishing tool reports the same 100 seeded
-                errors. Fairspec TypeScript runs on Node 26. Reproduce with{" "}
+                errors. FairSpec TypeScript runs on Node 26. Reproduce with{" "}
                 <code className="font-mono text-foreground">
                   pnpm -C benchmark measure --case nyc-311 --size 10GB
                 </code>

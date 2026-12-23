@@ -47,7 +47,7 @@ pub fn inspect_data_schema(
         && !get_is_profile_url(schema)
     {
         errors.push(JsonIssue {
-            message: "must be a Fairspec Data Schema profile or the JSON Schema 2020-12 dialect"
+            message: "must be a FairSpec Data Schema profile or the JSON Schema 2020-12 dialect"
                 .to_string(),
             json_pointer: format!("{root_path}/$schema"),
         });

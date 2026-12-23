@@ -11,7 +11,7 @@ class BaseFileDialect(FairspecModel):
     profile: str | None = Field(
         default=None,
         alias="$schema",
-        description="Fairspec Dialect profile url.",
+        description="FairSpec Dialect profile url.",
     )
     title: str | None = Field(
         default=None,

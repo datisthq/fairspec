@@ -51,7 +51,7 @@ def inspect_data_schema(
     ):
         errors.append(
             {
-                "message": "must be a Fairspec Data Schema profile or the JSON Schema 2020-12 dialect",
+                "message": "must be a FairSpec Data Schema profile or the JSON Schema 2020-12 dialect",
                 "jsonPointer": f"{root_path}/$schema",
             }
         )

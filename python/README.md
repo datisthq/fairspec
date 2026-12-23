@@ -1,14 +1,14 @@
-# Fairspec Python
+# FairSpec Python
 
-This guide will help you get started with Fairspec Python. If you are new to the core framework's technologies, please take a look at the [Fairspec standard](https://fairspec.org/) and [Polars DataFrames](https://pola.rs/) documentation.
+This guide will help you get started with FairSpec Python. If you are new to the core framework's technologies, please take a look at the [FairSpec standard](https://fairspec.org/) and [Polars DataFrames](https://pola.rs/) documentation.
 
 ## Runtimes
 
 > [!TIP]
 >
-> - It is possible to use Fairspec Python in [Jupyter Notebooks](/python/library/jupyter/)!
+> - It is possible to use FairSpec Python in [Jupyter Notebooks](/python/library/jupyter/)!
 
-Fairspec Python requires:
+FairSpec Python requires:
 
 - **Python 3.12+**
 
@@ -28,7 +28,7 @@ pip install fairspec-metadata fairspec-table
 
 ## Type Hints
 
-Fairspec Python is built with type safety in mind. It uses Python type hints to provide type definitions for all packages and to enforce type safety throughout the framework. It's highly recommended to use a type-aware editor such as VS Code with Pylance or PyCharm to work with the project.
+FairSpec Python is built with type safety in mind. It uses Python type hints to provide type definitions for all packages and to enforce type safety throughout the framework. It's highly recommended to use a type-aware editor such as VS Code with Pylance or PyCharm to work with the project.
 
 ## Examples
 

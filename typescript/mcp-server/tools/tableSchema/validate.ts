@@ -7,7 +7,7 @@ import { MaxErrors, Truncated } from "../-shared/schemas.ts"
 export const validateTableSchemaTool = createTool({
   name: "validateTableSchemaTool",
   description:
-    "Validate a table schema against the Fairspec Table Schema specification. Returns validation report with errors if any.",
+    "Validate a table schema against the FairSpec Table Schema specification. Returns validation report with errors if any.",
   inputSchema: z.object({
     source: z
       .union([Descriptor, z.string()])

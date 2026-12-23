@@ -65,7 +65,7 @@ ITEM_TYPES = {
 def convert_table_schema_from_frictionless(
     schema: FrictionlessSchema, *, record: FrictionlessRecorder = skip_frictionless_record
 ) -> Descriptor:
-    """Convert a Frictionless Table Schema to a Fairspec Table Schema descriptor"""
+    """Convert a Frictionless Table Schema to a FairSpec Table Schema descriptor"""
     table_schema: Descriptor = {}
     properties: dict[str, Descriptor] = {}
     unique_keys = list(schema.uniqueKeys or [])
@@ -108,7 +108,7 @@ def convert_table_schema_from_frictionless(
 
     table_schema["properties"] = properties
 
-    # Fairspec formats already read an empty cell as null, Frictionless's default `[""]`
+    # FairSpec formats already read an empty cell as null, Frictionless's default `[""]`
     missing_values = _dump_missing_values(schema.missingValues or [])
     is_default = missing_values == [""]
     if missing_values and not is_default:

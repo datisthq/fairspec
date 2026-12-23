@@ -27,7 +27,7 @@ A dataset is a collection of related data resources (tables) with:
 - Table Schemas defining the structure of each resource
 - Relationships and foreign keys between resources
 
-Datasets use JSON descriptor files (often named `dataset.json`) following the Fairspec specification.
+Datasets use JSON descriptor files (often named `dataset.json`) following the FairSpec specification.
 
 ## Infer Dataset
 
@@ -234,7 +234,7 @@ fairspec dataset validate dataset.json --json
 
 The validate command checks:
 
-- **Descriptor validity** - Valid JSON and conforms to the Fairspec specification
+- **Descriptor validity** - Valid JSON and conforms to the FairSpec specification
 - **Resource existence** - All referenced resources can be loaded
 - **Schema validation** - Each resource validates against its Table Schema
 - **Referential integrity** - Foreign key relationships are valid

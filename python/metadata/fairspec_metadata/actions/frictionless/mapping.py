@@ -25,7 +25,7 @@ class FrictionlessMapping:
 
 
 class FrictionlessRecorder(Protocol):
-    """Record that a Fairspec pointer was written from a Frictionless one
+    """Record that a FairSpec pointer was written from a Frictionless one
 
     A verbatim value was copied as it is, so pointers below it map key for key
     """

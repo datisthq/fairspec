@@ -275,10 +275,10 @@
   <body>
     <main>
       <header>
-        <p class="eyebrow">Fairspec benchmark</p>
+        <p class="eyebrow">FairSpec benchmark</p>
         <h1>How fast does a 10GB table validate?</h1>
         <p class="lede">
-          Fairspec's Python and TypeScript libraries against 8 other validators, all
+          FairSpec's Python and TypeScript libraries against 8 other validators, all
           checking the same generated CSV against the same Table Schema. Measured
           2026-11-17 on AMD Ryzen 5 PRO 7545U w/ Radeon 740M Graphics (12 threads), 32GB
           RAM, capped at 10G per tool, linux 7.0.0-34-generic.
@@ -288,15 +288,15 @@
         <p class="caption">nyc-311, 10GB · 19.4M rows · 41 columns · 795M cells</p>
         <div class="tiles">
           <div class="tile">
-            <span class="label">Fairspec Python</span><span class="value">12.5 s</span
+            <span class="label">FairSpec Python</span><span class="value">12.5 s</span
             ><span class="note">1.0 GB</span>
           </div>
           <div class="tile">
-            <span class="label">Fairspec TypeScript</span><span class="value">12.4 s</span
+            <span class="label">FairSpec TypeScript</span><span class="value">12.4 s</span
             ><span class="note">1.1 GB</span>
           </div>
           <div class="tile">
-            <span class="label">Fairspec Rust</span><span class="value">11.4 s</span
+            <span class="label">FairSpec Rust</span><span class="value">11.4 s</span
             ><span class="note">971 MB</span>
           </div>
           <div class="tile">
@@ -316,29 +316,29 @@
           194K rows · 41 columns · 7.95M cells · median of 3 run(s) · shorter is better
         </p>
         <div class="legend">
-          <span><i class="swatch fairspec"></i>Fairspec</span
+          <span><i class="swatch fairspec"></i>FairSpec</span
           ><span><i class="swatch rival"></i>Other tools</span
           ><span><i class="swatch partial"></i>Not full validators</span>
         </div>
         <div class="charts">
           <figure>
             <figcaption>Time</figcaption>
-            <div class="row" data-tip="Fairspec Rust 0.2.0+6b292b2f: 0.18 s">
-              <span class="name">Fairspec Rust</span
+            <div class="row" data-tip="FairSpec Rust 0.2.0+6b292b2f: 0.18 s">
+              <span class="name">FairSpec Rust</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 2.2%"></span
                 ><span class="value">0.18 s</span></span
               >
             </div>
-            <div class="row" data-tip="Fairspec Python 0.3.2+6b292b2f: 0.26 s">
-              <span class="name">Fairspec Python</span
+            <div class="row" data-tip="FairSpec Python 0.3.2+6b292b2f: 0.26 s">
+              <span class="name">FairSpec Python</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 3.2%"></span
                 ><span class="value">0.26 s</span></span
               >
             </div>
-            <div class="row" data-tip="Fairspec TypeScript 0.13.3+6b292b2f: 0.29 s">
-              <span class="name">Fairspec TypeScript</span
+            <div class="row" data-tip="FairSpec TypeScript 0.13.3+6b292b2f: 0.29 s">
+              <span class="name">FairSpec TypeScript</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 3.6%"></span
                 ><span class="value">0.29 s</span></span
@@ -433,22 +433,22 @@
           </figure>
           <figure>
             <figcaption>Peak memory</figcaption>
-            <div class="row" data-tip="Fairspec Rust 0.2.0+6b292b2f: 256 MB">
-              <span class="name">Fairspec Rust</span
+            <div class="row" data-tip="FairSpec Rust 0.2.0+6b292b2f: 256 MB">
+              <span class="name">FairSpec Rust</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 34.1%"></span
                 ><span class="value">256 MB</span></span
               >
             </div>
-            <div class="row" data-tip="Fairspec Python 0.3.2+6b292b2f: 353 MB">
-              <span class="name">Fairspec Python</span
+            <div class="row" data-tip="FairSpec Python 0.3.2+6b292b2f: 353 MB">
+              <span class="name">FairSpec Python</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 47.1%"></span
                 ><span class="value">353 MB</span></span
               >
             </div>
-            <div class="row" data-tip="Fairspec TypeScript 0.13.3+6b292b2f: 308 MB">
-              <span class="name">Fairspec TypeScript</span
+            <div class="row" data-tip="FairSpec TypeScript 0.13.3+6b292b2f: 308 MB">
+              <span class="name">FairSpec TypeScript</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 41.1%"></span
                 ><span class="value">308 MB</span></span
@@ -555,21 +555,21 @@
             </thead>
             <tbody>
               <tr>
-                <td>Fairspec Rust</td>
+                <td>FairSpec Rust</td>
                 <td><span class="chip good">✓ correct</span></td>
                 <td class="num">0.18 s</td>
                 <td class="num">256 MB</td>
                 <td class="num">100 of 100</td>
               </tr>
               <tr>
-                <td>Fairspec Python</td>
+                <td>FairSpec Python</td>
                 <td><span class="chip good">✓ correct</span></td>
                 <td class="num">0.26 s</td>
                 <td class="num">353 MB</td>
                 <td class="num">100 of 100</td>
               </tr>
               <tr>
-                <td>Fairspec TypeScript</td>
+                <td>FairSpec TypeScript</td>
                 <td><span class="chip good">✓ correct</span></td>
                 <td class="num">0.29 s</td>
                 <td class="num">308 MB</td>
@@ -662,29 +662,29 @@
           1.94M rows · 41 columns · 79.5M cells · median of 3 run(s) · shorter is better
         </p>
         <div class="legend">
-          <span><i class="swatch fairspec"></i>Fairspec</span
+          <span><i class="swatch fairspec"></i>FairSpec</span
           ><span><i class="swatch rival"></i>Other tools</span
           ><span><i class="swatch partial"></i>Not full validators</span>
         </div>
         <div class="charts">
           <figure>
             <figcaption>Time</figcaption>
-            <div class="row" data-tip="Fairspec TypeScript 0.13.3+6b292b2f: 1.18 s">
-              <span class="name">Fairspec TypeScript</span
+            <div class="row" data-tip="FairSpec TypeScript 0.13.3+6b292b2f: 1.18 s">
+              <span class="name">FairSpec TypeScript</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 1.5%"></span
                 ><span class="value">1.18 s</span></span
               >
             </div>
-            <div class="row" data-tip="Fairspec Rust 0.2.0+6b292b2f: 1.22 s">
-              <span class="name">Fairspec Rust</span
+            <div class="row" data-tip="FairSpec Rust 0.2.0+6b292b2f: 1.22 s">
+              <span class="name">FairSpec Rust</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 1.6%"></span
                 ><span class="value">1.22 s</span></span
               >
             </div>
-            <div class="row" data-tip="Fairspec Python 0.3.2+6b292b2f: 1.32 s">
-              <span class="name">Fairspec Python</span
+            <div class="row" data-tip="FairSpec Python 0.3.2+6b292b2f: 1.32 s">
+              <span class="name">FairSpec Python</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 1.7%"></span
                 ><span class="value">1.32 s</span></span
@@ -779,22 +779,22 @@
           </figure>
           <figure>
             <figcaption>Peak memory</figcaption>
-            <div class="row" data-tip="Fairspec TypeScript 0.13.3+6b292b2f: 872 MB">
-              <span class="name">Fairspec TypeScript</span
+            <div class="row" data-tip="FairSpec TypeScript 0.13.3+6b292b2f: 872 MB">
+              <span class="name">FairSpec TypeScript</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 19.9%"></span
                 ><span class="value">872 MB</span></span
               >
             </div>
-            <div class="row" data-tip="Fairspec Rust 0.2.0+6b292b2f: 702 MB">
-              <span class="name">Fairspec Rust</span
+            <div class="row" data-tip="FairSpec Rust 0.2.0+6b292b2f: 702 MB">
+              <span class="name">FairSpec Rust</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 16%"></span
                 ><span class="value">702 MB</span></span
               >
             </div>
-            <div class="row" data-tip="Fairspec Python 0.3.2+6b292b2f: 843 MB">
-              <span class="name">Fairspec Python</span
+            <div class="row" data-tip="FairSpec Python 0.3.2+6b292b2f: 843 MB">
+              <span class="name">FairSpec Python</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 19.3%"></span
                 ><span class="value">843 MB</span></span
@@ -901,21 +901,21 @@
             </thead>
             <tbody>
               <tr>
-                <td>Fairspec TypeScript</td>
+                <td>FairSpec TypeScript</td>
                 <td><span class="chip good">✓ correct</span></td>
                 <td class="num">1.18 s</td>
                 <td class="num">872 MB</td>
                 <td class="num">100 of 100</td>
               </tr>
               <tr>
-                <td>Fairspec Rust</td>
+                <td>FairSpec Rust</td>
                 <td><span class="chip good">✓ correct</span></td>
                 <td class="num">1.22 s</td>
                 <td class="num">702 MB</td>
                 <td class="num">100 of 100</td>
               </tr>
               <tr>
-                <td>Fairspec Python</td>
+                <td>FairSpec Python</td>
                 <td><span class="chip good">✓ correct</span></td>
                 <td class="num">1.32 s</td>
                 <td class="num">843 MB</td>
@@ -1008,29 +1008,29 @@
           19.4M rows · 41 columns · 795M cells · median of 5 run(s) · shorter is better
         </p>
         <div class="legend">
-          <span><i class="swatch fairspec"></i>Fairspec</span
+          <span><i class="swatch fairspec"></i>FairSpec</span
           ><span><i class="swatch rival"></i>Other tools</span
           ><span><i class="swatch partial"></i>Not full validators</span>
         </div>
         <div class="charts">
           <figure>
             <figcaption>Time</figcaption>
-            <div class="row" data-tip="Fairspec Rust 0.2.0+6b292b2f: 11.4 s">
-              <span class="name">Fairspec Rust</span
+            <div class="row" data-tip="FairSpec Rust 0.2.0+6b292b2f: 11.4 s">
+              <span class="name">FairSpec Rust</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 1.5%"></span
                 ><span class="value">11.4 s</span></span
               >
             </div>
-            <div class="row" data-tip="Fairspec TypeScript 0.13.3+6b292b2f: 12.4 s">
-              <span class="name">Fairspec TypeScript</span
+            <div class="row" data-tip="FairSpec TypeScript 0.13.3+6b292b2f: 12.4 s">
+              <span class="name">FairSpec TypeScript</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 1.6%"></span
                 ><span class="value">12.4 s</span></span
               >
             </div>
-            <div class="row" data-tip="Fairspec Python 0.3.2+6b292b2f: 12.5 s">
-              <span class="name">Fairspec Python</span
+            <div class="row" data-tip="FairSpec Python 0.3.2+6b292b2f: 12.5 s">
+              <span class="name">FairSpec Python</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 1.6%"></span
                 ><span class="value">12.5 s</span></span
@@ -1129,22 +1129,22 @@
           </figure>
           <figure>
             <figcaption>Peak memory</figcaption>
-            <div class="row" data-tip="Fairspec Rust 0.2.0+6b292b2f: 971 MB">
-              <span class="name">Fairspec Rust</span
+            <div class="row" data-tip="FairSpec Rust 0.2.0+6b292b2f: 971 MB">
+              <span class="name">FairSpec Rust</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 15.3%"></span
                 ><span class="value">971 MB</span></span
               >
             </div>
-            <div class="row" data-tip="Fairspec TypeScript 0.13.3+6b292b2f: 1.1 GB">
-              <span class="name">Fairspec TypeScript</span
+            <div class="row" data-tip="FairSpec TypeScript 0.13.3+6b292b2f: 1.1 GB">
+              <span class="name">FairSpec TypeScript</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 18.2%"></span
                 ><span class="value">1.1 GB</span></span
               >
             </div>
-            <div class="row" data-tip="Fairspec Python 0.3.2+6b292b2f: 1.0 GB">
-              <span class="name">Fairspec Python</span
+            <div class="row" data-tip="FairSpec Python 0.3.2+6b292b2f: 1.0 GB">
+              <span class="name">FairSpec Python</span
               ><span class="track"
                 ><span class="bar fairspec" style="width: 16.2%"></span
                 ><span class="value">1.0 GB</span></span
@@ -1255,21 +1255,21 @@
             </thead>
             <tbody>
               <tr>
-                <td>Fairspec Rust</td>
+                <td>FairSpec Rust</td>
                 <td><span class="chip good">✓ correct</span></td>
                 <td class="num">11.4 s</td>
                 <td class="num">971 MB</td>
                 <td class="num">100 of 100</td>
               </tr>
               <tr>
-                <td>Fairspec TypeScript</td>
+                <td>FairSpec TypeScript</td>
                 <td><span class="chip good">✓ correct</span></td>
                 <td class="num">12.4 s</td>
                 <td class="num">1.1 GB</td>
                 <td class="num">100 of 100</td>
               </tr>
               <tr>
-                <td>Fairspec Python</td>
+                <td>FairSpec Python</td>
                 <td><span class="chip good">✓ correct</span></td>
                 <td class="num">12.5 s</td>
                 <td class="num">1.0 GB</td>
@@ -1360,7 +1360,7 @@
         <h2>What each tool checks</h2>
         <p class="caption">
           Every tool reads the CSV as text and validates types, required values, ranges,
-          enums, patterns and the primary key. Differences from Fairspec:
+          enums, patterns and the primary key. Differences from FairSpec:
         </p>
         <div class="table-wrap">
           <table>
@@ -1374,13 +1374,13 @@
             </thead>
             <tbody>
               <tr>
-                <td>Fairspec Python</td>
+                <td>FairSpec Python</td>
                 <td>0.3.2+6b292b2f</td>
                 <td>–</td>
                 <td>–</td>
               </tr>
               <tr>
-                <td>Fairspec TypeScript</td>
+                <td>FairSpec TypeScript</td>
                 <td>0.13.3+6b292b2f</td>
                 <td>–</td>
                 <td>–</td>
@@ -1465,7 +1465,7 @@
                 </td>
               </tr>
               <tr>
-                <td>Fairspec Rust</td>
+                <td>FairSpec Rust</td>
                 <td>0.2.0+6b292b2f</td>
                 <td>–</td>
                 <td>–</td>
@@ -1527,7 +1527,7 @@
             detect. A fast wrong answer is not a result.
           </li>
           <li>
-            Every column type in the schema is one Fairspec checks inside polars. Types it
+            Every column type in the schema is one FairSpec checks inside polars. Types it
             parses row by row (durations, geometries, JSON) would be slower, and are not
             measured here.
           </li>

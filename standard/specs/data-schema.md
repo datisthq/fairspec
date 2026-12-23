@@ -1,5 +1,5 @@
 ---
-title: Fairspec Data Schema
+title: FairSpec Data Schema
 label: Data Schema
 path: /specs/data-schema/
 order: 4
@@ -18,7 +18,7 @@ order: 4
   </tr>
 </table>
 
-Fairspec Data Schema is a simple [JSON](https://json.org)-based format that defines Data Schema to describe a class of structured data resources. It is fully compatible with the [JSON Schema](https://json-schema.org/) standard.
+FairSpec Data Schema is a simple [JSON](https://json.org)-based format that defines Data Schema to describe a class of structured data resources. It is fully compatible with the [JSON Schema](https://json-schema.org/) standard.
 
 ## Language
 
@@ -26,7 +26,7 @@ The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `S
 
 ## Descriptor
 
-A Fairspec Data Schema is a [JSON](https://json.org/) resource that `MUST` be an object compatible with the [Data Schema](#data-schema) structure outlined below.
+A FairSpec Data Schema is a [JSON](https://json.org/) resource that `MUST` be an object compatible with the [Data Schema](#data-schema) structure outlined below.
 
 ## Data Schema
 
@@ -37,7 +37,7 @@ A top-level descriptor object defining a schema of structured data resources. Th
 > [!NOTE]
 > Data publisher `SHOULD` provide this property with an exact version when sharing a standalone descriptor publicly.
 
-[External Path](#external-path) to one of the officially published Fairspec Data Schema profiles or `https://json-schema.org/draft/2020-12/schema` with default value `https://fairspec.org/profiles/latest/data-schema.json`. Every one of them is the JSON Schema 2020-12 dialect: a Data Schema whose `$schema` names any other dialect, such as `http://json-schema.org/draft-07/schema#`, `MUST` be reported as a metadata error at `$schema`.
+[External Path](#external-path) to one of the officially published FairSpec Data Schema profiles or `https://json-schema.org/draft/2020-12/schema` with default value `https://fairspec.org/profiles/latest/data-schema.json`. Every one of them is the JSON Schema 2020-12 dialect: a Data Schema whose `$schema` names any other dialect, such as `http://json-schema.org/draft-07/schema#`, `MUST` be reported as a metadata error at `$schema`.
 
 For example for version X.Y.Z of the profile:
 
@@ -92,7 +92,7 @@ For example:
 > [!TIP]
 > Additional properties are allowed.
 
-Properties not defined by this specification are allowed, as in JSON Schema, so that a descriptor written for a later version stays readable: an implementation `MUST` ignore them and `MAY` warn about them. Fairspec Data Schema has no extension mechanism: such properties carry no meaning.
+Properties not defined by this specification are allowed, as in JSON Schema, so that a descriptor written for a later version stays readable: an implementation `MUST` ignore them and `MAY` warn about them. FairSpec Data Schema has no extension mechanism: such properties carry no meaning.
 
 ## Comparison
 

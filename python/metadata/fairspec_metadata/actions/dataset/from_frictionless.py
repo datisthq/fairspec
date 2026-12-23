@@ -35,7 +35,7 @@ def convert_dataset_from_frictionless(
     *,
     mapping: FrictionlessMapping | None = None,
 ) -> Descriptor:
-    """Convert a Frictionless Data Package to a Fairspec Dataset descriptor
+    """Convert a Frictionless Data Package to a FairSpec Dataset descriptor
 
     A resource's `schema` or `dialect` path stays a path
     """

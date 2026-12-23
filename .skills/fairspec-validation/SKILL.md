@@ -1,9 +1,9 @@
 ---
 name: fairspec-validation
-description: Use when checking whether data, a table, a dataset, a file or a schema conforms to Fairspec — choosing the command, the MCP tool or the TypeScript/Python/Rust call, and reading the report's errors to fix them.
+description: Use when checking whether data, a table, a dataset, a file or a schema conforms to FairSpec — choosing the command, the MCP tool or the TypeScript/Python/Rust call, and reading the report's errors to fix them.
 ---
 
-# Validating with Fairspec
+# Validating with FairSpec
 
 Every check returns one report: `{ valid, errors[] }`. The CLI prints it with `--json`
 and exits 1 when `valid` is false. Validate the narrowest thing that answers the question.

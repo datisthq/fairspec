@@ -45,7 +45,7 @@ export function inspectDataSchema(
   ) {
     errors.push({
       message:
-        "must be a Fairspec Data Schema profile or the JSON Schema 2020-12 dialect",
+        "must be a FairSpec Data Schema profile or the JSON Schema 2020-12 dialect",
       jsonPointer: `${rootPath}/$schema`,
     })
     return errors

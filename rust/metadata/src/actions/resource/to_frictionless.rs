@@ -9,7 +9,7 @@ use crate::actions::frictionless::value::{get_non_empty_list, get_object, get_te
 use crate::actions::rights::to_frictionless::convert_rights_to_frictionless;
 use crate::actions::table_schema::to_frictionless::convert_table_schema_to_frictionless;
 
-/// Convert a denormalized Fairspec Resource to a Frictionless Data Resource descriptor
+/// Convert a denormalized FairSpec Resource to a Frictionless Data Resource descriptor
 /// Its `tableSchema` and `fileDialect` must already be objects, not paths
 pub fn convert_resource_to_frictionless(
     resource: &Descriptor,

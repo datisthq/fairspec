@@ -1,14 +1,14 @@
-# Fairspec TypeScript
+# FairSpec TypeScript
 
-This guide will help you get started with Fairspec TypeScript. If you are new to the core framework's tecnhologies, please take a look at the [Fairspec standard](https://fairspec.org/) and [Polars DataFrames](https://pola.rs/) documentation.
+This guide will help you get started with FairSpec TypeScript. If you are new to the core framework's tecnhologies, please take a look at the [FairSpec standard](https://fairspec.org/) and [Polars DataFrames](https://pola.rs/) documentation.
 
 ## Runtimes
 
 > [!TIP]
 >
-> - It is possible to use Fairspec TypeScript in [Jupyter Notebooks](/typescript/library/jupyter/)!
+> - It is possible to use FairSpec TypeScript in [Jupyter Notebooks](/typescript/library/jupyter/)!
 
-Fairspec TypeScript and all its packages support all the prominent TypeScript runtimes:
+FairSpec TypeScript and all its packages support all the prominent TypeScript runtimes:
 
 - **Node v20+**
 - **Deno v2+**
@@ -49,7 +49,7 @@ import { loadDatasetDescriptor } from "https://esm.sh/@fairspec/metadata"
 > [!TIP]
 > Use **Node v24+** to be able to run TypeScript files directly with the `node` binary like `node my-data-script.ts`
 
-Fairspec TypeScript is built with type safety in mind. It uses TypeScript to provide type definitions for all packages and to enforce type safety throughout the framework. It's highly reccomended to setup a TypeScript aware environment to work with the project.
+FairSpec TypeScript is built with type safety in mind. It uses TypeScript to provide type definitions for all packages and to enforce type safety throughout the framework. It's highly reccomended to setup a TypeScript aware environment to work with the project.
 
 ## Examples
 

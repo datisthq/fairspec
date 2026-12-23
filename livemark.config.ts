@@ -11,7 +11,7 @@ export default defineConfig({
       },
     ],
   },
-  title: "Fairspec",
+  title: "FairSpec",
   description: "Making data FAIR",
   logo: "/logo.svg",
   favicon: "/logo.png",
@@ -84,7 +84,7 @@ export default defineConfig({
     {
       file: "standard/README.md",
       article: {
-        title: "Fairspec Standard",
+        title: "FairSpec Standard",
         label: "Overview",
         path: "/overview/",
         order: 10,
@@ -94,7 +94,7 @@ export default defineConfig({
     {
       file: "python/README.md",
       article: {
-        title: "Fairspec Python",
+        title: "FairSpec Python",
         label: "Getting Started",
         description: "Data management framework",
         icon: "rocket",
@@ -105,7 +105,7 @@ export default defineConfig({
     {
       file: "typescript/README.md",
       article: {
-        title: "Fairspec TypeScript",
+        title: "FairSpec TypeScript",
         label: "Getting Started",
         description: "Data management framework",
         icon: "rocket",
@@ -116,7 +116,7 @@ export default defineConfig({
     {
       file: "rust/README.md",
       article: {
-        title: "Fairspec Rust",
+        title: "FairSpec Rust",
         label: "Getting Started",
         description: "Data management framework",
         icon: "rocket",

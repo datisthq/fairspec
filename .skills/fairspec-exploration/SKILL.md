@@ -1,11 +1,11 @@
 ---
 name: fairspec-exploration
-description: Use when looking into tabular data with Fairspec — previewing rows, column stats, SQL queries over a CSV/Excel/JSON/Parquet table, listing a dataset's resources, a file's size and hash, from the CLI, MCP server or TypeScript/Python/Rust library.
+description: Use when looking into tabular data with FairSpec — previewing rows, column stats, SQL queries over a CSV/Excel/JSON/Parquet table, listing a dataset's resources, a file's size and hash, from the CLI, MCP server or TypeScript/Python/Rust library.
 ---
 
-# Exploring data with Fairspec
+# Exploring data with FairSpec
 
-Fairspec loads any supported table (CSV, TSV, Excel, ODS, JSON, JSONL, Parquet, Arrow, SQLite, …)
+FairSpec loads any supported table (CSV, TSV, Excel, ODS, JSON, JSONL, Parquet, Arrow, SQLite, …)
 as a Polars LazyFrame, typed by its schema. Explore before you infer or validate: a quick look
 shows the delimiter, header and type problems those steps would trip on.
 

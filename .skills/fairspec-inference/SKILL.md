@@ -1,9 +1,9 @@
 ---
 name: fairspec-inference
-description: Use when describing data files with Fairspec — inferring a file dialect, a table schema, a JSON data schema or a whole dataset descriptor from files, via the CLI, the MCP server or the TypeScript/Python/Rust library.
+description: Use when describing data files with FairSpec — inferring a file dialect, a table schema, a JSON data schema or a whole dataset descriptor from files, via the CLI, the MCP server or the TypeScript/Python/Rust library.
 ---
 
-# Inferring Fairspec metadata
+# Inferring FairSpec metadata
 
 Inference reads a sample of the data and proposes metadata. It returns a draft, and you
 review it before anyone relies on it. Then check the data against it with

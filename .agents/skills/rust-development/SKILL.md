@@ -1,12 +1,12 @@
 ---
 name: rust-development
-description: Use when working in rust/ — the Cargo workspace porting Fairspec to Rust, a third twin with its CLI and MCP server. Covers commands, the crate layout mirroring Python, serde unions, offline tests, the conformance runner and divergences.
+description: Use when working in rust/ — the Cargo workspace porting FairSpec to Rust, a third twin with its CLI and MCP server. Covers commands, the crate layout mirroring Python, serde unions, offline tests, the conformance runner and divergences.
 ---
 
 # Rust
 
 The `rust/` section is a Cargo workspace, a **third twin** of the libraries. The goal is a
-Fairspec implementation for users outside Python and TypeScript — a standalone binary they can
+FairSpec implementation for users outside Python and TypeScript — a standalone binary they can
 wrap as a CLI. `rust/metadata/` (`fairspec-metadata`), `rust/dataset/` (`fairspec-dataset`),
 `rust/table/` (`fairspec-table`, on Polars) and `rust/library/` (`fairspec-library`) are
 ported from their Python packages; the crates follow Python's package DAG. `rust/terminal/`

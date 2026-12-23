@@ -1,5 +1,5 @@
 ---
-title: Fairspec Dataset
+title: FairSpec Dataset
 label: Dataset
 path: /specs/dataset/
 order: 2
@@ -18,7 +18,7 @@ order: 2
   </tr>
 </table>
 
-Fairspec Dataset is a simple [JSON](https://json.org)-based format that allows to describe a single dataset and its resources. It is compatible with the [DataCite](https://schema.datacite.org/) standard for metadata and the [JSON Schema](https://json-schema.org/) standard for structured data.
+FairSpec Dataset is a simple [JSON](https://json.org)-based format that allows to describe a single dataset and its resources. It is compatible with the [DataCite](https://schema.datacite.org/) standard for metadata and the [JSON Schema](https://json-schema.org/) standard for structured data.
 
 ## Language
 
@@ -29,7 +29,7 @@ The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `S
 > [!NOTE]
 > If applicable, a data publisher `SHOULD` name the descriptor `dataset.json` and place it in the root of a dataset directory when sharing the dataset publicly.
 
-A Fairspec Dataset is a [JSON](https://json.org/) resource that `MUST` be an object compatible with the [Dataset](#dataset) structure outlined below.
+A FairSpec Dataset is a [JSON](https://json.org/) resource that `MUST` be an object compatible with the [Dataset](#dataset) structure outlined below.
 
 ## Dataset
 
@@ -40,7 +40,7 @@ A top-level descriptor object describing an individual dataset. It `MAY` have th
 > [!NOTE]
 > Data publishers `SHOULD` provide this property with an exact version when sharing a standalone descriptor publicly.
 
-[External Path](#external-path) to one of the officially published Fairspec Dataset profiles or to a Fairspec Dataset [Extension](#extension) profile with default value `https://fairspec.org/profiles/latest/dataset.json`.
+[External Path](#external-path) to one of the officially published FairSpec Dataset profiles or to a FairSpec Dataset [Extension](#extension) profile with default value `https://fairspec.org/profiles/latest/dataset.json`.
 
 For example for version X.Y.Z of the profile:
 
@@ -175,7 +175,7 @@ For a JSON array of objects:
 
 ### `name`
 
-An optional name for the resource. It `MUST` be a non-empty string of ASCII letters, digits and underscores (`[A-Za-z0-9_]+`), of any length, and it `MAY` start with a digit. It `MUST` be unique among the resources of the dataset; names that differ only in case are distinct. If provided, it can be used to reference resource within a dataset context. For example, a name of the resource is used in [Foreign Keys](../table-schema#foreignkeys) specified in [Fairspec Table Schema](../table-schema).
+An optional name for the resource. It `MUST` be a non-empty string of ASCII letters, digits and underscores (`[A-Za-z0-9_]+`), of any length, and it `MAY` start with a digit. It `MUST` be unique among the resources of the dataset; names that differ only in case are distinct. If provided, it can be used to reference resource within a dataset context. For example, a name of the resource is used in [Foreign Keys](../table-schema#foreignkeys) specified in [FairSpec Table Schema](../table-schema).
 
 For example:
 
@@ -232,7 +232,7 @@ For a multipart resource, the hash `MUST` be computed over the concatenation of 
 
 ### `fileDialect`
 
-It `MUST` be a [Path](#path) to a File Dialect or an object with the File Dialect. The File Dialect `MUST` be compatible with the [Fairspec File Dialect](../file-dialect) specification. If present, [Data](#data) `MUST` be compatible with the provided dialect.
+It `MUST` be a [Path](#path) to a File Dialect or an object with the File Dialect. The File Dialect `MUST` be compatible with the [FairSpec File Dialect](../file-dialect) specification. If present, [Data](#data) `MUST` be compatible with the provided dialect.
 
 Without a dialect, an implementation `MAY` infer the format and its [properties](../file-dialect#format-properties) on a best-effort basis, for example from the file extension or the content; how it does so is implementation-specific. A resource that every implementation must read the same way `SHOULD` declare its dialect's `format`.
 
@@ -249,7 +249,7 @@ For example, for a file with CSV format:
 
 ### `dataSchema`
 
-It `MUST` be a [Path](#path) to or an object with [Fairspec Data Schema](../data-schema). If present, [Data](#data) `MUST` be a JSON document that is compatible with the provided schema. A resource with a Data Schema `MUST NOT` have multipart data: a JSON document cannot be split into parts.
+It `MUST` be a [Path](#path) to or an object with [FairSpec Data Schema](../data-schema). If present, [Data](#data) `MUST` be a JSON document that is compatible with the provided schema. A resource with a Data Schema `MUST NOT` have multipart data: a JSON document cannot be split into parts.
 
 A JSON file whose top-level value is an object, read without a [`jsonPointer`](../file-dialect#jsonpointer), is not a table: it is described by a Data Schema, and a [Table Schema](#tableschema) does not apply to it.
 
@@ -282,7 +282,7 @@ For example as an object:
 
 ### `tableSchema`
 
-It `MUST` be a [Path](#path) to or an object with [Fairspec Table Schema](../table-schema). If present, [Data](#data) `MUST` be a table that is compatible with the provided schema.
+It `MUST` be a [Path](#path) to or an object with [FairSpec Table Schema](../table-schema). If present, [Data](#data) `MUST` be a table that is compatible with the provided schema.
 
 For example as an external path:
 
@@ -410,13 +410,13 @@ For example:
 > [!TIP]
 > Additional properties are allowed.
 
-Fairspec Dataset has a simple yet powerful extension mechanism based on the JSON Schema standard. An extension is a domain-specific Fairspec Dataset flavour that enriches the standard with additional metadata properties and validation rules.
+FairSpec Dataset has a simple yet powerful extension mechanism based on the JSON Schema standard. An extension is a domain-specific FairSpec Dataset flavour that enriches the standard with additional metadata properties and validation rules.
 
 ### Creation
 
-A custom JSON Schema can be provided as a `$schema` property in the dataset descriptor. The profile instructs to validate the descriptor using JSON Schema rules defined by the extension. The extension's schema `MUST` include base Fairspec Dataset schema in the root `allOf` property, as a `{"$ref": "https://fairspec.org/profiles/<version>/dataset.json"}` entry.
+A custom JSON Schema can be provided as a `$schema` property in the dataset descriptor. The profile instructs to validate the descriptor using JSON Schema rules defined by the extension. The extension's schema `MUST` include base FairSpec Dataset schema in the root `allOf` property, as a `{"$ref": "https://fairspec.org/profiles/<version>/dataset.json"}` entry.
 
-A validator `MUST` check a descriptor in two steps: against the profile its `$schema` declares, then against the Fairspec version the validator implements. The second step `MUST` keep every property the core does not define, since an extension adds properties on top of the core.
+A validator `MUST` check a descriptor in two steps: against the profile its `$schema` declares, then against the FairSpec version the validator implements. The second step `MUST` keep every property the core does not define, since an extension adds properties on top of the core.
 
 Using JSON Schema features with custom profiles allows you to:
 
@@ -427,7 +427,7 @@ Using JSON Schema features with custom profiles allows you to:
 
 ### Example
 
-For example, a Spectroscopy Fairspec extension that requires spectral metadata:
+For example, a Spectroscopy FairSpec extension that requires spectral metadata:
 
 ```json
 {
@@ -445,12 +445,12 @@ For example, a Spectroscopy Fairspec extension that requires spectral metadata:
 }
 ```
 
-The extension profile would include the base Fairspec Dataset schema and add domain-specific requirements:
+The extension profile would include the base FairSpec Dataset schema and add domain-specific requirements:
 
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Fairspec Spectroscopy Profile",
+  "title": "FairSpec Spectroscopy Profile",
   "allOf": [
     { "$ref": "https://fairspec.org/profiles/1.0.0/dataset.json" },
     { "$ref": "#/$defs/spectroscopyMixin" }

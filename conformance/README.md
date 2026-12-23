@@ -1,6 +1,6 @@
 # Conformance
 
-The language-neutral conformance test suite that every Fairspec implementation runs: the same input data,
+The language-neutral conformance test suite that every FairSpec implementation runs: the same input data,
 the same operation, the same expected result. The TypeScript and Python libraries both run
 it, so a difference between them is a failing test rather than a surprise for a user.
 

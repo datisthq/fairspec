@@ -1,6 +1,6 @@
 [package]
 name = "fairspec-dataset"
-description = "Fairspec dataset: file and stream I/O and dataset source plugins"
+description = "FairSpec dataset: file and stream I/O and dataset source plugins"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

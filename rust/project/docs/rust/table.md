@@ -395,7 +395,7 @@ Serde does not enforce the standard's constraints; check a schema descriptor wit
 
 ## The Table Type
 
-`Table` is an alias for `polars::prelude::LazyFrame`, and `fairspec::fairspec_table::polars` re-exports the Polars version Fairspec is built with:
+`Table` is an alias for `polars::prelude::LazyFrame`, and `fairspec::fairspec_table::polars` re-exports the Polars version FairSpec is built with:
 
 ```rust
 use fairspec::fairspec_table::Table;

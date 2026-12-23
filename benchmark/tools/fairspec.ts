@@ -11,7 +11,7 @@ const SCRIPTS = join(import.meta.dirname, "..", "fairspec")
 
 export const fairspecPythonTool = createFairspecTool({
   name: "fairspec-python",
-  title: "Fairspec Python",
+  title: "FairSpec Python",
   section: "python",
   file: join(ROOT, "python", ".venv", "bin", "python"),
   script: join(SCRIPTS, "validate.py"),
@@ -19,7 +19,7 @@ export const fairspecPythonTool = createFairspecTool({
 
 export const fairspecTypescriptTool = createFairspecTool({
   name: "fairspec-typescript",
-  title: "Fairspec TypeScript",
+  title: "FairSpec TypeScript",
   section: "typescript",
   file: process.execPath,
   script: join(SCRIPTS, "validate.ts"),
@@ -30,7 +30,7 @@ const RUST = join(ROOT, "rust")
 export const fairspecRustlangTool: Tool = {
   ...createFairspecTool({
     name: "fairspec-rust",
-    title: "Fairspec Rust",
+    title: "FairSpec Rust",
     section: "rust",
     file: join(RUST, "target", "dist-release", "validate"),
   }),

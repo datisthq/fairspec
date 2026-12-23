@@ -56,10 +56,10 @@ export const Route = createFileRoute("/mcp-server/")({
   component: McpServerPage,
   head: () => ({
     meta: [
-      { title: "Fairspec MCP" },
+      { title: "FairSpec MCP" },
       {
         name: "description",
-        content: "AI assistant integration for the Fairspec data management framework.",
+        content: "AI assistant integration for the FairSpec data management framework.",
       },
     ],
   }),
@@ -74,11 +74,11 @@ function McpServerPage() {
       <main className="flex flex-col">
         <Hero
           eyebrow="Open source · MIT License"
-          title="Fairspec MCP"
+          title="FairSpec MCP"
           lede={
             <>
               Connect AI assistants to the{" "}
-              <strong className="text-foreground">Fairspec</strong> data management
+              <strong className="text-foreground">FairSpec</strong> data management
               framework. Validate datasets, infer schemas, and query tables — directly
               from your editor or chat.
             </>
@@ -105,7 +105,7 @@ function McpServerPage() {
         <SplitSection
           id="installation"
           title="Connect in one step"
-          lede="Wire up the Fairspec MCP server in your favorite AI assistant. It ships with the Python, TypeScript and Rust packages — pick the one you have."
+          lede="Wire up the FairSpec MCP server in your favorite AI assistant. It ships with the Python, TypeScript and Rust packages — pick the one you have."
           switcher={<LanguageTabs language={language} onChange={setLanguage} />}
           points={connectPoints}
           visual={
@@ -116,7 +116,7 @@ function McpServerPage() {
         />
         <LandingSection
           title="Tools"
-          lede="Twelve tools organized around core Fairspec concepts: data, data schemas, datasets, files, file dialects, tables, and table schemas."
+          lede="Twelve tools organized around core FairSpec concepts: data, data schemas, datasets, files, file dialects, tables, and table schemas."
         >
           <FeatureGrid features={tools} />
         </LandingSection>
@@ -450,7 +450,7 @@ const askPoints: Point[] = [
     icon: Bot,
     title: "Skills pick the tool",
     description:
-      "The Fairspec agent skills tell your coding agent which tool fits a task and how to read what it returns.",
+      "The FairSpec agent skills tell your coding agent which tool fits a task and how to read what it returns.",
   },
   {
     icon: SquareTerminal,
@@ -502,7 +502,7 @@ const tools: Point[] = [
     icon: CheckCircle2,
     title: "Validate Data Schema",
     description:
-      "Checks that a data schema descriptor is well-formed and conforms to the Fairspec specification. Ensures that all field definitions use valid types and that constraints are properly structured.",
+      "Checks that a data schema descriptor is well-formed and conforms to the FairSpec specification. Ensures that all field definitions use valid types and that constraints are properly structured.",
   },
   {
     icon: Search,
@@ -556,6 +556,6 @@ const tools: Point[] = [
     icon: CheckCircle2,
     title: "Validate Table Schema",
     description:
-      "Checks that a table schema descriptor is well-formed and conforms to the Fairspec specification. Ensures that all field definitions, types, and constraints are valid and properly structured.",
+      "Checks that a table schema descriptor is well-formed and conforms to the FairSpec specification. Ensures that all field definitions, types, and constraints are valid and properly structured.",
   },
 ]

@@ -28,9 +28,9 @@ def convert_file_dialect_from_frictionless(
     format: str | None = None,
     record: FrictionlessRecorder | None = None,
 ) -> Descriptor | None:
-    """Convert a Frictionless Table Dialect to a Fairspec File Dialect descriptor
+    """Convert a Frictionless Table Dialect to a FairSpec File Dialect descriptor
 
-    Returns None for a format Fairspec does not read as a table; without a format, a
+    Returns None for a format FairSpec does not read as a table; without a format, a
     standalone dialect takes the one its keys belong to
     """
     fairspec_format = (
