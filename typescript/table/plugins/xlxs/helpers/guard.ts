@@ -1,5 +1,4 @@
 import { stat } from "node:fs/promises"
-import { posix } from "node:path"
 import type { ZipEntry } from "./zip.ts"
 import { readZipEntries, readZipEntry } from "./zip.ts"
 
@@ -29,27 +28,39 @@ export async function assertSheetSize(path: string) {
 const CHECKED = new Set<string>()
 const MAX_CHECKED = 64
 const XLSX_SHEET = /^xl\/worksheets\/[^/]+\.xml$/
-const MAX_TAG_LENGTH = 1 << 24
+const RELATIONSHIPS = /^((?:.*\/)?)_rels\/[^/]+\.rels$/s
+const MAX_REST_LENGTH = 1 << 24
+const MAX_DEPTH = 10_000
 
-// Quoted attribute values may hold ">", which must not end the tag early
-const ATTRS = `([^>"']*(?:(?:"[^"]*"|'[^']*')[^>"']*)*)`
-const XLSX_TAG = new RegExp(`<(?:[\\w.-]+:)?(c|row)(?=[\\s/>])${ATTRS}>`, "g")
-const ODS_TAG = new RegExp(
-  `<(\\/?)(?:[\\w.-]+:)?(table-row|table-cell|covered-table-cell|table)(?=[\\s/>])${ATTRS}>`,
+// A tag here holds no "<", even quoted, so nothing can hide the tag after it. A "<" that opens
+// none of these is the last group, and fails the file: it is what makes a missed tag impossible
+const SPACE = "[ \\t\\r\\n]"
+const NAME = `[^ \\t\\r\\n<>"'/=]`
+const VALUE = `(?:"[^"<]*"|'[^'<]*')`
+const TOKEN = new RegExp(
+  "<!--[^]*?-->|<!\\[CDATA\\[[^]*?\\]\\]>|<\\?[^?>][^]*?\\?>" +
+    `|<(\\/?)([^ \\t\\r\\n<>"'/=!?]${NAME}*)` +
+    `((?:${SPACE}+${NAME}+${SPACE}*=${SPACE}*${VALUE})*)${SPACE}*(\\/?)>|(<)`,
   "g",
 )
-const RELATIONSHIP_TAG = new RegExp(
-  `<(?:[\\w.-]+:)?Relationship(?=[\\s/>])${ATTRS}>`,
+const ATTRIBUTE = new RegExp(`(${NAME}+)${SPACE}*=${SPACE}*(${VALUE})`, "g")
+const XLSX_FAST_TAG = new RegExp(
+  `<(?:[^ \\t\\r\\n<>:]*:)?c(?=[ \\t\\r\\n/>])` +
+    `(?:${SPACE}+r="([A-Za-z]{1,3})([0-9]{1,7})"` +
+    `(?:${SPACE}+(?:s|t|cm|vm|ph)="[^"<]*")*${SPACE}*\\/?>)?`,
   "g",
 )
-const ATTRIBUTES = new Map<string, RegExp>()
 
 type CheckCells = (cells: number) => void
+type Scanner = {
+  push: (text: string, isFinal: boolean) => void
+  finish: () => number | undefined
+}
 
 async function assertArchiveSize(path: string, entries: ZipEntry[]) {
   const byName = new Map<string, ZipEntry>()
   for (const entry of entries) {
-    const name = entry.name.toLowerCase()
+    const name = normalizeName(entry.name)
     if (byName.has(name)) throw new Error("Spreadsheet archive has duplicate entries")
     byName.set(name, entry)
   }
@@ -58,15 +69,17 @@ async function assertArchiveSize(path: string, entries: ZipEntry[]) {
     throw new Error("Spreadsheet format xlsb is not supported")
   }
 
-  // calamine opens the sheets the workbook's relationships name, wherever they live
-  const sheets = new Set(
-    entries.filter(entry => XLSX_SHEET.test(entry.name.toLowerCase())),
-  )
-  const relationships = byName.get("xl/_rels/workbook.xml.rels")
-  if (relationships) {
-    for (const target of await readRelationshipTargets(path, relationships)) {
-      const entry = byName.get(target.toLowerCase())
-      if (entry) sheets.add(entry)
+  // calamine opens the sheets the workbook's relationships name, wherever they live, and
+  // finds the workbook itself through `_rels/.rels`, so any part may be the workbook
+  const sheets = new Set<ZipEntry>()
+  for (const [name, entry] of byName) {
+    if (XLSX_SHEET.test(name)) sheets.add(entry)
+    const folder = RELATIONSHIPS.exec(name)?.[1]
+    if (folder === undefined) continue
+    for (const target of await readSheetTargets(path, entry, folder)) {
+      const sheet = byName.get(target)
+      if (!sheet) throw new Error("Spreadsheet archive misses a sheet it names")
+      sheets.add(sheet)
     }
   }
 
@@ -80,128 +93,212 @@ async function assertArchiveSize(path: string, entries: ZipEntry[]) {
   }
 
   for (const sheet of sheets) {
-    total += await scanZipEntry(path, sheet, createXlsxScanner(checkCells))
+    let cells = await scanZipEntry(path, sheet, createXlsxFastScanner())
+    if (cells === undefined || total + cells > MAX_SHEET_CELLS) {
+      cells = await scanZipEntry(path, sheet, createXlsxScanner(checkCells))
+    }
+    total += cells ?? 0
   }
 
   const content = byName.get("content.xml")
-  if (content) total += await scanZipEntry(path, content, createOdsScanner(checkCells))
+  if (content) await scanZipEntry(path, content, createOdsScanner(checkCells))
 }
 
-async function readRelationshipTargets(path: string, entry: ZipEntry) {
-  const targets: string[] = []
-  const scanner = {
-    push: createTagReader(RELATIONSHIP_TAG, match => {
-      const target = getAttribute(match[1] ?? "", "Target")
-      if (!target) return
-      if (target.startsWith("/")) targets.push(target.slice(1))
-      else targets.push(posix.join("xl", target), `xl/${target}`)
-    }),
-    finish: () => 0,
-  }
+// calamine looks a part up without regard to case or to the kind of slash
+function normalizeName(name: string) {
+  return name.replaceAll("\\", "/").toLowerCase()
+}
 
-  await scanZipEntry(path, entry, scanner)
+async function readSheetTargets(path: string, entry: ZipEntry, folder: string) {
+  const targets: string[] = []
+  const push = createXmlReader((name, attrs) => {
+    if (getLocalName(name) !== "Relationship") return
+    const attributes = readAttributes(attrs)
+    if (!attributes.get("Type")?.endsWith("sheet")) return
+    const target = attributes.get("Target") ?? ""
+    targets.push(
+      normalizeName(target.startsWith("/") ? target.slice(1) : folder + target),
+    )
+  })
+
+  await scanZipEntry(path, entry, { push, finish: () => undefined })
   return targets
 }
 
-async function scanZipEntry(
-  path: string,
-  entry: ZipEntry,
-  scanner: { push: (text: string) => void; finish: () => number },
-) {
-  let decoder: InstanceType<typeof TextDecoder> | undefined
+async function scanZipEntry(path: string, entry: ZipEntry, scanner: Scanner) {
+  const decoder = new TextDecoder()
   for await (const chunk of readZipEntry(path, entry)) {
-    decoder ??= new TextDecoder(detectEncoding(chunk))
-    scanner.push(decoder.decode(chunk, { stream: true }))
+    // Neither is legal in XML: they mark UTF-16, which calamine cannot read, and
+    // ISO-2022-JP, whose escapes could hide a tag
+    if (chunk.includes(0x00) || chunk.includes(0x1b)) throw createMalformedError()
+    scanner.push(decoder.decode(chunk, { stream: true }), false)
   }
-  if (decoder) scanner.push(decoder.decode())
+  scanner.push(decoder.decode(), true)
 
   return scanner.finish()
 }
 
-// calamine decodes UTF-16 sheets too, which read as UTF-8 would show no tags
-function detectEncoding(bytes: Buffer) {
-  if (bytes[0] === 0xff && bytes[1] === 0xfe) return "utf-16le"
-  if (bytes[0] === 0xfe && bytes[1] === 0xff) return "utf-16be"
-  if (bytes[0] === 0x3c && bytes[1] === 0x00) return "utf-16le"
-  if (bytes[0] === 0x00 && bytes[1] === 0x3c) return "utf-16be"
-  return "utf-8"
+function createMalformedError() {
+  return new Error("Spreadsheet markup is malformed")
 }
 
-function createXlsxScanner(checkCells: CheckCells) {
+// Writers put r="A1" first on every cell, so the used range comes from a single regex.
+// It counts empty cells too, an upper bound: on no answer the exact scan runs
+function createXlsxFastScanner(): Scanner {
+  const columns = new Set<string>()
+  let isExact = true
+  let minRow = Infinity
+  let maxRow = 0
+
+  const push = createTagReader(XLSX_FAST_TAG, match => {
+    if (!isExact) return
+    if (match[1] === undefined) {
+      isExact = false
+      return
+    }
+    const row = Number(match[2])
+    if (row < minRow) minRow = row
+    if (row > maxRow) maxRow = row
+    columns.add(match[1])
+  })
+
+  const finish = () => {
+    if (!isExact) return undefined
+    if (!columns.size) return 0
+    const cols = Array.from(columns, parseColumnLetters)
+    return (maxRow - minRow + 1) * (Math.max(...cols) - Math.min(...cols) + 1)
+  }
+
+  return { push, finish }
+}
+
+// calamine's own state: a row without a number keeps the count of the rows closed so far, and a
+// cell without a reference follows the last column, in the row the row tag set
+function createXlsxScanner(checkCells: CheckCells): Scanner {
   const bounds = createBounds(checkCells)
-  let row = 0
-  let col = 0
+  let isData = false
+  let isDone = false
+  let isCell = false
+  let row = 1
+  let col = 1
 
-  const push = createTagReader(XLSX_TAG, match => {
-    const attrs = match[2] ?? ""
+  const onStart = (name: string, attrs: string, isEmpty: boolean) => {
+    const local = getLocalName(name)
+    if (isDone || (local !== "c" && local !== "row" && local !== "sheetData")) return
+    if (isCell) throw createMalformedError()
+    if (local === "sheetData") {
+      isData = true
+      return
+    }
+    if (!isData) return
 
-    if (match[1] === "row") {
-      row = toNumber(getAttribute(attrs, "r")) || row + 1
-      col = 0
+    const reference = readAttributes(attrs).get("r")
+    if (local === "row") {
+      if (reference !== undefined) row = parseDigits(/^[0-9]{1,7}$/, reference)
       return
     }
 
-    const ref = /^([A-Za-z]+)(\d+)$/.exec(getAttribute(attrs, "r") ?? "")
-    if (ref) {
-      col = parseColumnLetters(ref[1] ?? "")
-      row = Number(ref[2])
-    } else {
-      col += 1
+    isCell = true
+    let cellRow = row
+    if (reference !== undefined) {
+      const match = /^([A-Za-z]{1,3})([0-9]{1,7})$/.exec(reference)
+      if (!match) throw createMalformedError()
+      col = parseColumnLetters(match[1] ?? "")
+      cellRow = Number(match[2])
     }
+    if (!isEmpty) bounds.add(cellRow, cellRow, col, col)
+  }
 
-    if (!attrs.endsWith("/")) bounds.add(row, row, col, col)
-  })
+  const onEnd = (name: string) => {
+    if (!isData || isDone) return
+    const local = getLocalName(name)
+    if (local === "c") {
+      isCell = false
+      col += 1
+    } else if (local === "row") {
+      row += 1
+      col = 1
+    } else if (local === "sheetData") {
+      isDone = true
+    }
+  }
 
-  return { push, finish: bounds.count }
+  return { push: createXmlReader(onStart, onEnd), finish: bounds.count }
 }
 
-function createOdsScanner(checkCells: CheckCells) {
+function createOdsScanner(checkCells: CheckCells): Scanner {
   let previous = 0
   let bounds = createBounds(checkCells)
+  let isTable = false
+  let isRow = false
+  let isCell = false
   let row = 0
   let col = 0
+  let read = 0
   let rowRepeat = 1
   let rowMinCol = Infinity
   let rowMaxCol = 0
 
-  const push = createTagReader(ODS_TAG, match => {
-    const isClosing = match[1] === "/"
-    const name = match[2]
-    const attrs = match[3] ?? ""
-    const isEmpty = attrs.endsWith("/")
-
-    if (name === "table" && !isClosing) {
+  const onStart = (name: string, attrs: string, isEmpty: boolean) => {
+    if (name === "table:table") {
+      // calamine ends the outer table where the inner one ends
+      if (isTable) throw createMalformedError()
+      isTable = true
       previous += bounds.count()
       bounds = createBounds(cells => checkCells(previous + cells))
       row = 0
-      return
-    }
-
-    if (name === "table-row") {
-      if (!isClosing) {
-        rowRepeat = getRepeat(attrs, "number-rows-repeated")
-        col = 0
-      }
-      if (isClosing || isEmpty) {
-        if (rowMaxCol) bounds.add(row + 1, row + rowRepeat, rowMinCol, rowMaxCol)
-        row += rowRepeat
-        rowMinCol = Infinity
-        rowMaxCol = 0
-      }
-      return
-    }
-
-    if (name !== "table" && !isClosing) {
+      read = 0
+    } else if (name === "table:table-row" && isTable) {
+      if (isRow) throw createMalformedError()
+      isRow = true
+      rowRepeat = readRepeat(attrs, "table:number-rows-repeated")
+      rowMinCol = Infinity
+      rowMaxCol = 0
+      col = 0
+    } else if (getIsOdsCell(name) && isRow) {
+      if (isCell) throw createMalformedError()
+      isCell = true
       const start = col + 1
-      col += getRepeat(attrs, "number-columns-repeated")
-      if (!isEmpty || getAttribute(attrs, "value-type") !== undefined) {
+      col += readRepeat(attrs, "table:number-columns-repeated")
+      if (!isEmpty || getHasOdsValue(attrs)) {
         rowMinCol = Math.min(rowMinCol, start)
         rowMaxCol = Math.max(rowMaxCol, col)
       }
     }
-  })
+  }
 
-  return { push, finish: () => previous + bounds.count() }
+  const onEnd = (name: string) => {
+    if (name === "table:table") {
+      isTable = false
+    } else if (getIsOdsCell(name)) {
+      isCell = false
+    } else if (name === "table:table-row" && isRow) {
+      isRow = false
+      if (rowMaxCol) {
+        // calamine holds every row from its first column before it trims the range
+        read += rowMaxCol
+        checkCells(previous + read)
+        bounds.add(row + 1, row + rowRepeat, rowMinCol, rowMaxCol)
+      }
+      row += rowRepeat
+    }
+  }
+
+  return {
+    push: createXmlReader(onStart, onEnd),
+    finish: () => previous + bounds.count(),
+  }
+}
+
+function getIsOdsCell(name: string) {
+  return name === "table:table-cell" || name === "table:covered-table-cell"
+}
+
+function getHasOdsValue(attrs: string) {
+  if (!attrs.includes("value") && !attrs.includes("formula")) return false
+  return Array.from(readAttributes(attrs).keys()).some(name =>
+    /(?:value|value-type|formula)$/.test(name),
+  )
 }
 
 function createBounds(checkCells: CheckCells) {
@@ -225,46 +322,92 @@ function createBounds(checkCells: CheckCells) {
   return { add, count }
 }
 
-// Only the text after the last "<" can hold a tag that the next chunk completes
+/**
+ * Reads every tag of a well-nested document, and throws on any other.
+ */
+function createXmlReader(
+  onStart: (name: string, attrs: string, isEmpty: boolean) => void,
+  onEnd: (name: string) => void = () => {},
+) {
+  const stack: string[] = []
+
+  const read = createTagReader(TOKEN, match => {
+    const [, closing, name, attrs = "", empty] = match
+    if (name === undefined) {
+      if (match[5]) throw createMalformedError()
+      return
+    }
+    if (closing) {
+      if (attrs || empty || stack.pop() !== name) throw createMalformedError()
+      onEnd(name)
+      return
+    }
+
+    onStart(name, attrs, empty === "/")
+    if (empty) onEnd(name)
+    else if (stack.push(name) > MAX_DEPTH) throw createMalformedError()
+  })
+
+  return (text: string, isFinal: boolean) => {
+    read(text, isFinal)
+    if (isFinal && stack.length) throw createMalformedError()
+  }
+}
+
 function createTagReader(pattern: RegExp, onTag: (match: RegExpExecArray) => void) {
   let rest = ""
 
-  return (text: string) => {
-    const input = rest + text
-    let end = 0
+  return (text: string, isFinal: boolean) => {
+    const data = rest + text
+
+    // A tag cannot hold "<", so only the text from the last one can be incomplete, or a
+    // comment, CDATA section or instruction, which can hold it
+    let cut = isFinal ? data.length : Math.max(data.lastIndexOf("<"), 0)
+    const input = data.slice(0, cut)
     pattern.lastIndex = 0
     for (let match = pattern.exec(input); match; match = pattern.exec(input)) {
+      if (
+        match[5] &&
+        !isFinal &&
+        /^<(?:!--|!\[CDATA\[|\?)/.test(input.slice(match.index, match.index + 9))
+      ) {
+        cut = match.index
+        break
+      }
       onTag(match)
-      end = pattern.lastIndex
     }
 
-    const open = input.lastIndexOf("<")
-    rest = open >= end ? input.slice(open) : ""
-    if (rest.length > MAX_TAG_LENGTH) throw new Error("Spreadsheet markup is malformed")
+    rest = data.slice(cut)
+    if (rest.length > MAX_REST_LENGTH) throw createMalformedError()
   }
 }
 
-function getAttribute(attrs: string, name: string) {
-  const quick = ` ${name}="`
-  if (attrs.startsWith(quick))
-    return attrs.slice(quick.length, attrs.indexOf('"', quick.length))
+function getLocalName(name: string) {
+  const colon = name.indexOf(":")
+  return colon === -1 ? name : name.slice(colon + 1)
+}
 
-  let pattern = ATTRIBUTES.get(name)
-  if (!pattern) {
-    pattern = new RegExp(`(?:^|\\s)(?:[\\w.-]+:)?${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`)
-    ATTRIBUTES.set(name, pattern)
+function readAttributes(attrs: string) {
+  const attributes = new Map<string, string>()
+  if (!attrs) return attributes
+  for (const [, name = "", value = ""] of attrs.matchAll(ATTRIBUTE)) {
+    if (attributes.has(name)) throw createMalformedError()
+    attributes.set(name, value.slice(1, -1))
   }
-
-  const match = pattern.exec(attrs)
-  return match ? (match[1] ?? match[2]) : undefined
+  return attributes
 }
 
-function getRepeat(attrs: string, name: string) {
-  return Math.max(1, toNumber(getAttribute(attrs, name)) || 1)
+function readRepeat(attrs: string, name: string) {
+  if (!attrs.includes(name)) return 1
+  const value = readAttributes(attrs).get(name)
+  const repeat = value === undefined ? 1 : parseDigits(/^[0-9]{1,10}$/, value)
+  if (!repeat) throw createMalformedError()
+  return repeat
 }
 
-function toNumber(value: string | undefined) {
-  return value && /^\d+$/.test(value) ? Number(value) : 0
+function parseDigits(pattern: RegExp, value: string) {
+  if (!pattern.test(value)) throw createMalformedError()
+  return Number(value)
 }
 
 function parseColumnLetters(letters: string) {

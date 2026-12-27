@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import codecs
 import os
-import posixpath
 import re
 import zipfile
 from collections.abc import Callable
@@ -34,12 +33,13 @@ def assert_sheet_size(path: str) -> None:
 _CHECKED: dict[tuple[str, int, int], None] = {}
 _MAX_CHECKED = 64
 _XLSX_SHEET = re.compile(r"^xl/worksheets/[^/]+\.xml$")
+_RELATIONSHIPS = re.compile(r"^((?:.*/)?)_rels/[^/]+\.rels$", re.DOTALL)
 
 
 def _assert_archive_size(archive: zipfile.ZipFile) -> None:
     by_name: dict[str, zipfile.ZipInfo] = {}
     for info in archive.infolist():
-        name = info.filename.lower()
+        name = _normalize_name(info.filename)
         if name in by_name:
             raise Exception("Spreadsheet archive has duplicate entries")
         by_name[name] = info
@@ -47,14 +47,16 @@ def _assert_archive_size(archive: zipfile.ZipFile) -> None:
     if "xl/workbook.bin" in by_name:
         raise Exception("Spreadsheet format xlsb is not supported")
 
-    # calamine opens the sheets the workbook's relationships name, wherever they live
+    # calamine opens the sheets the workbook's relationships name, wherever they live, and
+    # finds the workbook itself through `_rels/.rels`, so any part may be the workbook
     sheets = {name: info for name, info in by_name.items() if _XLSX_SHEET.match(name)}
-    relationships = by_name.get("xl/_rels/workbook.xml.rels")
-    if relationships:
-        for target in _read_relationship_targets(archive, relationships):
-            info = by_name.get(target.lower())
-            if info:
-                sheets[info.filename.lower()] = info
+    for name, info in by_name.items():
+        match = _RELATIONSHIPS.match(name)
+        if match:
+            for target in _read_sheet_targets(archive, info, match.group(1)):
+                if target not in by_name:
+                    raise Exception("Spreadsheet archive misses a sheet it names")
+                sheets[target] = by_name[target]
 
     total = 0
 
@@ -75,57 +77,67 @@ def _assert_archive_size(archive: zipfile.ZipFile) -> None:
         total += _scan_zip_entry(archive, content, _OdsScanner(check_cells)) or 0
 
 
-def _read_relationship_targets(
-    archive: zipfile.ZipFile, info: zipfile.ZipInfo
+# calamine looks a part up without regard to case or to the kind of slash
+def _normalize_name(name: str) -> str:
+    return name.replace("\\", "/").lower()
+
+
+def _read_sheet_targets(
+    archive: zipfile.ZipFile, info: zipfile.ZipInfo, folder: str
 ) -> list[str]:
     reader = _RelationshipReader()
     _scan_zip_entry(archive, info, reader)
-    return reader.targets
+    return [
+        _normalize_name(target[1:] if target.startswith("/") else folder + target)
+        for target in reader.targets
+    ]
 
 
 def _scan_zip_entry(
-    archive: zipfile.ZipFile, info: zipfile.ZipInfo, scanner: _TagReader
+    archive: zipfile.ZipFile, info: zipfile.ZipInfo, scanner: _Scanner
 ) -> int | None:
     if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
         raise Exception("Spreadsheet archive uses an unsupported compression method")
 
-    decoder = None
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
     with archive.open(info) as stream:
         while chunk := stream.read(1 << 20):
-            if decoder is None:
-                decoder = codecs.getincrementaldecoder(_detect_encoding(chunk))(
-                    errors="replace"
-                )
+            # Neither is legal in XML: they mark UTF-16, which calamine cannot read, and
+            # ISO-2022-JP, whose escapes could hide a tag
+            if b"\x00" in chunk or b"\x1b" in chunk:
+                raise _create_malformed_error()
             scanner.push(decoder.decode(chunk))
-    if decoder is not None:
-        scanner.push(decoder.decode(b"", final=True), final=True)
+    scanner.push(decoder.decode(b"", final=True), final=True)
 
     return scanner.finish()
 
 
-# calamine decodes UTF-16 sheets too, which read as UTF-8 would show no tags
-def _detect_encoding(data: bytes) -> str:
-    if data[:2] == b"\xff\xfe" or data[:2] == b"<\x00":
-        return "utf-16-le"
-    if data[:2] == b"\xfe\xff" or data[:2] == b"\x00<":
-        return "utf-16-be"
-    return "utf-8"
+def _create_malformed_error() -> Exception:
+    return Exception("Spreadsheet markup is malformed")
 
 
-_MAX_TAG_LENGTH = 1 << 24
+_MAX_REST_LENGTH = 1 << 24
+_MAX_DEPTH = 10_000
 
-# Quoted attribute values may hold ">", which must not end the tag early
-_ATTRS = r"""([^>"']*(?:(?:"[^"]*"|'[^']*')[^>"']*)*)"""
-_XLSX_TAG = re.compile(rf"<(?:[\w.-]+:)?(c|row)(?=[\s/>]){_ATTRS}>")
-_ODS_TAG = re.compile(
-    rf"<(/?)(?:[\w.-]+:)?(table-row|table-cell|covered-table-cell|table)(?=[\s/>]){_ATTRS}>"
+# A tag here holds no "<", even quoted, so nothing can hide the tag after it. A "<" that opens
+# none of these is the last group, and fails the file: it is what makes a missed tag impossible
+_SPACE = r"[ \t\r\n]"
+_NAME = r"""[^ \t\r\n<>"'/=]+"""
+_ATTRIBUTE = rf"""{_SPACE}+({_NAME}){_SPACE}*={_SPACE}*("[^"<]*"|'[^'<]*')"""
+_TOKEN = re.compile(
+    r"<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[^?>][\s\S]*?\?>"
+    rf"""|<(/?)([^ \t\r\n<>"'/=!?]{_NAME[:-1]}*)"""
+    rf"""((?:{_SPACE}+{_NAME}{_SPACE}*={_SPACE}*(?:"[^"<]*"|'[^'<]*'))*){_SPACE}*(/?)>|(<)"""
 )
+_ATTRIBUTES = re.compile(_ATTRIBUTE)
 _XLSX_FAST_TAG = re.compile(
-    r"""<(?:[\w.-]+:)?c(?=[\s/>])(?:\s+r="([A-Za-z]{1,3})(\d{1,7})")?"""
+    rf"<(?:[^ \t\r\n<>:]*:)?c(?=[ \t\r\n/>])"
+    rf'(?:{_SPACE}+r="([A-Za-z]{{1,3}})([0-9]{{1,7}})"'
+    rf'(?:{_SPACE}+(?:s|t|cm|vm|ph)="[^"<]*")*{_SPACE}*/?>)?'
 )
-_RELATIONSHIP_TAG = re.compile(rf"<(?:[\w.-]+:)?(Relationship)(?=[\s/>]){_ATTRS}>")
-_DIGITS = "0123456789"
-_ATTRIBUTES: dict[str, re.Pattern[str]] = {}
+_REFERENCE = re.compile(r"([A-Za-z]{1,3})([0-9]{1,7})")
+_ROW_NUMBER = re.compile(r"[0-9]{1,7}")
+_REPEAT = re.compile(r"[0-9]{1,10}")
 
 
 class _Bounds:
@@ -155,7 +167,7 @@ class _Bounds:
         self.check_cells(self.count())
 
 
-class _TagReader:
+class _Scanner:
     def __init__(self, pattern: re.Pattern[str]) -> None:
         self.pattern = pattern
         self.rest = ""
@@ -165,11 +177,16 @@ class _TagReader:
 
         # A tag cannot hold "<", so only the text from the last one can be incomplete
         cut = len(data) if final else max(data.rfind("<"), 0)
+        tags, cut = self.read_tags(data, cut, final)
         self.rest = data[cut:]
-        if len(self.rest) > _MAX_TAG_LENGTH:
-            raise Exception("Spreadsheet markup is malformed")
+        self.on_tags(tags)
+        if len(self.rest) > _MAX_REST_LENGTH:
+            raise _create_malformed_error()
 
-        self.on_tags(self.pattern.findall(data, 0, cut))
+    def read_tags(
+        self, data: str, cut: int, final: bool
+    ) -> tuple[list[tuple[str, ...]], int]:
+        return self.pattern.findall(data, 0, cut), cut
 
     def on_tags(self, tags: list[tuple[str, ...]]) -> None:
         raise NotImplementedError
@@ -178,28 +195,9 @@ class _TagReader:
         raise NotImplementedError
 
 
-class _RelationshipReader(_TagReader):
-    def __init__(self) -> None:
-        super().__init__(_RELATIONSHIP_TAG)
-        self.targets: list[str] = []
-
-    def on_tags(self, tags: list[tuple[str, ...]]) -> None:
-        for _, attrs in tags:
-            target = _get_attribute(attrs, "Target")
-            if not target:
-                continue
-            if target.startswith("/"):
-                self.targets.append(target[1:])
-            else:
-                self.targets += [posixpath.normpath(f"xl/{target}"), f"xl/{target}"]
-
-    def finish(self) -> None:
-        return None
-
-
 # Writers put r="A1" first on every cell, so the used range comes from a single
 # regex. It counts empty cells too, an upper bound: on no answer the exact scan runs
-class _XlsxFastScanner(_TagReader):
+class _XlsxFastScanner(_Scanner):
     def __init__(self) -> None:
         super().__init__(_XLSX_FAST_TAG)
         self.is_exact = True
@@ -215,7 +213,7 @@ class _XlsxFastScanner(_TagReader):
             return
         rows = list(map(int, digits))
         self.letters.update(letters)
-        self.min_row = min(rows + ([self.min_row] if self.min_row else []))
+        self.min_row = min(rows + ([self.min_row] if self.max_row else []))
         self.max_row = max(rows + [self.max_row])
 
     def finish(self) -> int | None:
@@ -227,132 +225,233 @@ class _XlsxFastScanner(_TagReader):
         return (self.max_row - self.min_row + 1) * (max(cols) - min(cols) + 1)
 
 
-class _XlsxScanner(_TagReader):
-    def __init__(self, check_cells: Callable[[int], None]) -> None:
-        super().__init__(_XLSX_TAG)
-        self.bounds = _Bounds(check_cells)
-        self.columns: dict[str, int] = {}
-        self.row = 0
-        self.col = 0
+class _XmlScanner(_Scanner):
+    """Reads every tag of a well-nested document, and fails on any other."""
 
-    # One loop over plain tuples: a call per tag would triple the scan
+    def __init__(self) -> None:
+        super().__init__(_TOKEN)
+        self.stack: list[str] = []
+
+    def push(self, text: str, *, final: bool = False) -> None:
+        super().push(text, final=final)
+        if final and (self.rest or self.stack):
+            raise _create_malformed_error()
+
+    # A comment, CDATA section or instruction may hold "<", so it can end in a later chunk
+    def read_tags(
+        self, data: str, cut: int, final: bool
+    ) -> tuple[list[tuple[str, ...]], int]:
+        tags = self.pattern.findall(data, 0, cut)
+        if final or not any(tag[4] for tag in tags):
+            return tags, cut
+        for index, match in enumerate(self.pattern.finditer(data, 0, cut)):
+            if match.group(5):
+                if data.startswith(("<!--", "<![CDATA[", "<?"), match.start()):
+                    return tags[:index], match.start()
+                break
+        return tags, cut
+
     def on_tags(self, tags: list[tuple[str, ...]]) -> None:
-        bounds = self.bounds
-        columns = self.columns
-        row = self.row
-        col = self.col
-        for name, attrs in tags:
-            if attrs.startswith(' r="'):
-                ref = attrs[4 : attrs.index('"', 4)]
-            else:
-                ref = _get_attribute(attrs, "r")
+        stack = self.stack
+        for closing, name, attrs, empty, broken in tags:
+            if name:
+                if closing:
+                    if attrs or empty or not stack or stack.pop() != name:
+                        raise _create_malformed_error()
+                    self.on_end(name)
+                    continue
+                self.on_start(name, attrs, empty == "/")
+                if empty:
+                    self.on_end(name)
+                else:
+                    stack.append(name)
+            elif broken:
+                raise _create_malformed_error()
+        if len(stack) > _MAX_DEPTH:
+            raise _create_malformed_error()
 
-            if name == "row":
-                row = _to_number(ref) or row + 1
-                col = 0
-                continue
+    def on_start(self, name: str, attrs: str, is_empty: bool) -> None:
+        raise NotImplementedError
 
-            letters = ref.rstrip(_DIGITS) if ref else ""
-            digits = ref[len(letters) :] if ref else ""
-            if letters.isalpha() and letters.isascii() and digits.isdigit():
-                col = columns.get(letters) or _parse_column_letters(letters)
-                columns[letters] = col
-                row = int(digits)
-            else:
-                col += 1
+    def on_end(self, name: str) -> None:
+        pass
 
-            if attrs[-1:] != "/" and not (
-                bounds.min_row <= row <= bounds.max_row
-                and bounds.min_col <= col <= bounds.max_col
-            ):
-                bounds.add(row, row, col, col)
+    def finish(self) -> int | None:
+        return None
 
-        self.row = row
-        self.col = col
+
+class _RelationshipReader(_XmlScanner):
+    def __init__(self) -> None:
+        super().__init__()
+        self.targets: list[str] = []
+
+    def on_start(self, name: str, attrs: str, is_empty: bool) -> None:
+        if _get_local_name(name) == "Relationship":
+            attributes = _read_attributes(attrs)
+            if attributes.get("Type", "").endswith("sheet"):
+                self.targets.append(attributes.get("Target", ""))
+
+
+# calamine's own state: a row without a number keeps the count of the rows closed so far, and a
+# cell without a reference follows the last column, in the row the row tag set
+class _XlsxScanner(_XmlScanner):
+    def __init__(self, check_cells: Callable[[int], None]) -> None:
+        super().__init__()
+        self.bounds = _Bounds(check_cells)
+        self.is_data = False
+        self.is_done = False
+        self.is_cell = False
+        self.row = 1
+        self.col = 1
+
+    def on_start(self, name: str, attrs: str, is_empty: bool) -> None:
+        local = _get_local_name(name) if ":" in name else name
+        if local not in ("c", "row", "sheetData") or self.is_done:
+            return
+        if self.is_cell:
+            raise _create_malformed_error()
+        if local == "sheetData":
+            self.is_data = True
+        elif self.is_data:
+            reference = _read_attributes(attrs).get("r")
+            if local == "row":
+                if reference is not None:
+                    self.row = _parse_digits(_ROW_NUMBER, reference)
+                return
+            self.is_cell = True
+            row = self.row
+            if reference is not None:
+                match = _REFERENCE.fullmatch(reference)
+                if not match:
+                    raise _create_malformed_error()
+                self.col = _parse_column_letters(match.group(1))
+                row = int(match.group(2))
+            if not is_empty:
+                self.bounds.add(row, row, self.col, self.col)
+
+    def on_end(self, name: str) -> None:
+        local = _get_local_name(name) if ":" in name else name
+        if not self.is_data or self.is_done:
+            return
+        if local == "c":
+            self.is_cell = False
+            self.col += 1
+        elif local == "row":
+            self.row += 1
+            self.col = 1
+        elif local == "sheetData":
+            self.is_done = True
 
     def finish(self) -> int:
         return self.bounds.count()
 
 
-class _OdsScanner(_TagReader):
+_ODS_CELLS = ("table:table-cell", "table:covered-table-cell")
+_ODS_VALUES = ("value", "value-type", "formula")
+
+
+class _OdsScanner(_XmlScanner):
     def __init__(self, check_cells: Callable[[int], None]) -> None:
-        super().__init__(_ODS_TAG)
+        super().__init__()
         self.check_cells = check_cells
         self.previous = 0
         self.bounds = _Bounds(check_cells)
+        self.is_table = False
+        self.is_row = False
+        self.is_cell = False
         self.row = 0
         self.col = 0
+        self.read = 0
         self.row_repeat = 1
         self.row_min_col = float("inf")
         self.row_max_col = 0
 
-    def on_tags(self, tags: list[tuple[str, ...]]) -> None:
-        for tag in tags:
-            self.on_tag(*tag)
-
-    def on_tag(self, closing: str, name: str, attrs: str) -> None:
-        is_closing = closing == "/"
-        is_empty = attrs.endswith("/")
-
-        if name == "table" and not is_closing:
+    def on_start(self, name: str, attrs: str, is_empty: bool) -> None:
+        if name == "table:table":
+            # calamine ends the outer table where the inner one ends
+            if self.is_table:
+                raise _create_malformed_error()
+            self.is_table = True
             self.previous += self.bounds.count()
             previous = self.previous
             self.bounds = _Bounds(lambda cells: self.check_cells(previous + cells))
             self.row = 0
-            return
-
-        if name == "table-row":
-            if not is_closing:
-                self.row_repeat = _get_repeat(attrs, "number-rows-repeated")
-                self.col = 0
-            if is_closing or is_empty:
-                if self.row_max_col:
-                    self.bounds.add(
-                        self.row + 1,
-                        self.row + self.row_repeat,
-                        int(self.row_min_col),
-                        self.row_max_col,
-                    )
-                self.row += self.row_repeat
-                self.row_min_col = float("inf")
-                self.row_max_col = 0
-            return
-
-        if name != "table" and not is_closing:
+            self.read = 0
+        elif name == "table:table-row" and self.is_table:
+            if self.is_row:
+                raise _create_malformed_error()
+            self.is_row = True
+            self.row_repeat = _read_repeat(attrs, "table:number-rows-repeated")
+            self.row_min_col = float("inf")
+            self.row_max_col = 0
+            self.col = 0
+        elif name in _ODS_CELLS and self.is_row:
+            if self.is_cell:
+                raise _create_malformed_error()
+            self.is_cell = True
             start = self.col + 1
-            self.col += _get_repeat(attrs, "number-columns-repeated")
-            if not is_empty or _get_attribute(attrs, "value-type") is not None:
+            self.col += _read_repeat(attrs, "table:number-columns-repeated")
+            if not is_empty or _get_has_ods_value(attrs):
                 self.row_min_col = min(self.row_min_col, start)
                 self.row_max_col = max(self.row_max_col, self.col)
+
+    def on_end(self, name: str) -> None:
+        if name == "table:table":
+            self.is_table = False
+        elif name in _ODS_CELLS:
+            self.is_cell = False
+        elif name == "table:table-row" and self.is_row:
+            self.is_row = False
+            if self.row_max_col:
+                # calamine holds every row from its first column before it trims the range
+                self.read += self.row_max_col
+                self.check_cells(self.previous + self.read)
+                self.bounds.add(
+                    self.row + 1,
+                    self.row + self.row_repeat,
+                    int(self.row_min_col),
+                    self.row_max_col,
+                )
+            self.row += self.row_repeat
 
     def finish(self) -> int:
         return self.previous + self.bounds.count()
 
 
-def _get_attribute(attrs: str, name: str) -> str | None:
-    quick = f' {name}="'
-    if attrs.startswith(quick):
-        return attrs[len(quick) : attrs.index('"', len(quick))]
-
-    pattern = _ATTRIBUTES.get(name)
-    if pattern is None:
-        pattern = re.compile(
-            rf"""(?:^|\s)(?:[\w.-]+:)?{name}\s*=\s*(?:"([^"]*)"|'([^']*)')"""
-        )
-        _ATTRIBUTES[name] = pattern
-
-    match = pattern.search(attrs)
-    if not match:
-        return None
-    return match.group(1) if match.group(1) is not None else match.group(2)
+def _get_local_name(name: str) -> str:
+    return name.split(":", 1)[-1]
 
 
-def _get_repeat(attrs: str, name: str) -> int:
-    return max(1, _to_number(_get_attribute(attrs, name)) or 1)
+def _read_attributes(attrs: str) -> dict[str, str]:
+    if not attrs:
+        return {}
+    pairs = _ATTRIBUTES.findall(attrs)
+    attributes = {name: value[1:-1] for name, value in pairs}
+    if len(attributes) != len(pairs):
+        raise _create_malformed_error()
+    return attributes
 
 
-def _to_number(value: str | None) -> int:
-    return int(value) if value and value.isdigit() else 0
+def _get_has_ods_value(attrs: str) -> bool:
+    if "value" not in attrs and "formula" not in attrs:
+        return False
+    return any(key.endswith(_ODS_VALUES) for key in _read_attributes(attrs))
+
+
+def _read_repeat(attrs: str, name: str) -> int:
+    if name not in attrs:
+        return 1
+    value = _read_attributes(attrs).get(name)
+    repeat = 1 if value is None else _parse_digits(_REPEAT, value)
+    if not repeat:
+        raise _create_malformed_error()
+    return repeat
+
+
+def _parse_digits(pattern: re.Pattern[str], value: str) -> int:
+    if not pattern.fullmatch(value):
+        raise _create_malformed_error()
+    return int(value)
 
 
 def _parse_column_letters(letters: str) -> int:

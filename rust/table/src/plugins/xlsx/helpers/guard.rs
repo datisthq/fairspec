@@ -3,10 +3,10 @@ use std::fs::File;
 use std::io::{BufReader, Read, Seek, SeekFrom};
 use std::sync::{LazyLock, Mutex};
 
-use encoding_rs::{Decoder, UTF_8, UTF_16BE, UTF_16LE};
+use encoding_rs::{Decoder, UTF_8};
 use fairspec_metadata::{Error, Result};
 use indexmap::IndexMap;
-use regex::Regex;
+use regex::{Captures, Regex};
 use zip::{CompressionMethod, ZipArchive};
 
 pub const MAX_SHEET_CELLS: i128 = 50_000_000;
@@ -46,32 +46,33 @@ type CheckedKey = (String, u64, u128);
 static CHECKED: LazyLock<Mutex<IndexMap<CheckedKey, ()>>> =
     LazyLock::new(|| Mutex::new(IndexMap::new()));
 const MAX_CHECKED: usize = 64;
-const MAX_TAG_LENGTH: usize = 1 << 24;
+const MAX_REST_LENGTH: usize = 1 << 24;
+const MAX_DEPTH: usize = 10_000;
 const CHUNK_SIZE: usize = 1 << 20;
-
-// Quoted attribute values may hold ">", which must not end the tag early. The regex crate
-// has no lookahead, so the attributes either are empty or open with a space or a slash
-const ATTRS: &str = r#"((?:[\s/][^>"']*(?:(?:"[^"]*"|'[^']*')[^>"']*)*)?)"#;
 
 static XLSX_SHEET: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^xl/worksheets/[^/]+\.xml$").unwrap());
 static RELATIONSHIPS: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?s)^(.*/)?_rels/[^/]+\.rels$").unwrap());
-static XLSX_TAG: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(&format!(r"<(?:[\w.-]+:)?(c|row){ATTRS}>")).unwrap());
-static ODS_TAG: LazyLock<Regex> = LazyLock::new(|| {
+    LazyLock::new(|| Regex::new(r"(?s)^((?:.*/)?)_rels/[^/]+\.rels$").unwrap());
+
+// A tag here holds no "<", even quoted, so nothing can hide the tag after it. A "<" that opens
+// none of these is the last group, and fails the file: it is what makes a missed tag impossible
+static TOKEN: LazyLock<Regex> = LazyLock::new(|| {
+    let name = r#"[^ \t\r\n<>"'/=]"#;
     Regex::new(&format!(
-        r"<(/?)(?:[\w.-]+:)?(table-row|table-cell|covered-table-cell|table){ATTRS}>"
+        r#"(?s)<!--.*?-->|<!\[CDATA\[.*?\]\]>|<\?[^?>].*?\?>|<(/?)([^ \t\r\n<>"'/=!?]{name}*)((?:[ \t\r\n]+{name}+[ \t\r\n]*=[ \t\r\n]*(?:"[^"<]*"|'[^'<]*'))*)[ \t\r\n]*(/?)>|(<)"#
     ))
     .unwrap()
 });
-static XLSX_FAST_TAG: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"<(?:[\w.-]+:)?c(?:\s+r="([A-Za-z]{1,3})([0-9]{1,7})"|[\s/>])"#).unwrap()
+static ATTRIBUTE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"([^ \t\r\n<>"'/=]+)[ \t\r\n]*=[ \t\r\n]*("[^"<]*"|'[^'<]*')"#).unwrap()
 });
-static RELATIONSHIP_TAG: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(&format!(r"<(?:[\w.-]+:)?(Relationship){ATTRS}>")).unwrap());
-static ATTRIBUTES: LazyLock<Mutex<HashMap<String, Regex>>> =
-    LazyLock::new(|| Mutex::new(HashMap::new()));
+static XLSX_FAST_TAG: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r#"<(?:[^ \t\r\n<>:]*:)?c(?:[ \t\r\n]+r="([A-Za-z]{1,3})([0-9]{1,7})"(?:[ \t\r\n]+(?:s|t|cm|vm|ph)="[^"<]*")*[ \t\r\n]*/?>|[ \t\r\n/>])"#,
+    )
+    .unwrap()
+});
 
 fn assert_archive_size(
     archive: &mut ZipArchive<BufReader<File>>,
@@ -84,7 +85,7 @@ fn assert_archive_size(
     let mut by_name: HashMap<String, usize> = HashMap::new();
     for index in 0..archive.len() {
         let file = archive.by_index_raw(index).map_err(create_zip_error)?;
-        let name = file.name().map_err(create_zip_error)?.to_lowercase();
+        let name = normalize_name(&file.name().map_err(create_zip_error)?);
         if by_name.insert(name, index).is_some() {
             return Err(create_duplicate_error());
         }
@@ -108,32 +109,46 @@ fn assert_archive_size(
         let Some(captures) = RELATIONSHIPS.captures(name) else {
             continue;
         };
-        let mut reader =
-            RelationshipReader::new(captures.get(1).map_or("", |folder| folder.as_str()));
-        scan_zip_entry(archive, index, &mut reader)?;
+        let mut reader = RelationshipReader {
+            folder: captures[1].to_string(),
+            targets: Vec::new(),
+        };
+        scan_zip_entry(archive, index, XmlScanner::new(&mut reader))?;
         for target in reader.targets {
-            if let Some(&index) = by_name.get(&target.to_lowercase()) {
-                sheets.insert(target.to_lowercase(), index);
-            }
+            let Some(&index) = by_name.get(&target) else {
+                return Err(Error::Load(
+                    "Spreadsheet archive misses a sheet it names".to_string(),
+                ));
+            };
+            sheets.insert(target, index);
         }
     }
 
     let mut total = 0;
     for &index in sheets.values() {
         let mut fast_scanner = XlsxFastScanner::default();
-        let mut fast = scan_zip_entry(archive, index, &mut fast_scanner)?;
-        if fast.is_none_or(|fast| total + fast > MAX_SHEET_CELLS) {
-            let mut scanner = XlsxScanner::new(Bounds::new(total));
-            fast = scan_zip_entry(archive, index, &mut scanner)?;
-        }
-        total += fast.unwrap_or(0);
+        scan_zip_entry(archive, index, &mut fast_scanner)?;
+        total += match fast_scanner.count() {
+            Some(count) if total + count <= MAX_SHEET_CELLS => count,
+            _ => {
+                let mut scanner = XlsxScanner::new(total);
+                scan_zip_entry(archive, index, XmlScanner::new(&mut scanner))?;
+                scanner.bounds.count()
+            }
+        };
     }
 
     if let Some(&index) = by_name.get("content.xml") {
-        scan_zip_entry(archive, index, &mut OdsScanner::new(total))?;
+        let mut scanner = OdsScanner::new(total);
+        scan_zip_entry(archive, index, XmlScanner::new(&mut scanner))?;
     }
 
     Ok(())
+}
+
+// calamine looks a part up without regard to case or to the kind of slash
+fn normalize_name(name: &str) -> String {
+    name.replace('\\', "/").to_lowercase()
 }
 
 /// Python's `zipfile.is_zipfile`: an end of central directory record in the file's tail.
@@ -168,8 +183,8 @@ fn count_central_directory_entries(path: &str) -> Result<Option<usize>> {
 fn scan_zip_entry(
     archive: &mut ZipArchive<BufReader<File>>,
     index: usize,
-    scanner: &mut dyn TagScanner,
-) -> Result<Option<i128>> {
+    mut scanner: impl TagScanner,
+) -> Result<()> {
     let mut file = archive.by_index(index).map_err(create_zip_error)?;
     if !matches!(
         file.compression(),
@@ -180,26 +195,48 @@ fn scan_zip_entry(
         ));
     }
 
-    let mut reader = TagReader::default();
-    let mut decoder: Option<Decoder> = None;
+    let mut rest = String::new();
+    let mut decoder = UTF_8.new_decoder_without_bom_handling();
     let mut chunk = vec![0; CHUNK_SIZE];
     loop {
         let size = read_chunk(&mut file, &mut chunk)?;
-        if size == 0 {
-            break;
-        }
-        let decoder = decoder.get_or_insert_with(|| {
-            detect_encoding(&chunk[..size]).new_decoder_without_bom_handling()
-        });
-        let text = decode_chunk(decoder, &chunk[..size], false);
-        reader.push(&text, false, scanner)?;
-    }
-    if let Some(decoder) = decoder.as_mut() {
-        let text = decode_chunk(decoder, &[], true);
-        reader.push(&text, true, scanner)?;
-    }
+        let is_final = size == 0;
 
-    scanner.finish()
+        // Neither is legal in XML: they mark UTF-16, which calamine cannot read, and
+        // ISO-2022-JP, whose escapes could hide a tag
+        if memchr::memchr2(0x00, 0x1b, &chunk[..size]).is_some() {
+            return Err(create_malformed_error());
+        }
+        rest += &decode_chunk(&mut decoder, &chunk[..size], is_final);
+
+        // A tag cannot hold "<", so only the text from the last one can be incomplete, or a
+        // comment, CDATA section or instruction, which can hold it
+        let mut cut = if is_final {
+            rest.len()
+        } else {
+            rest.rfind('<').unwrap_or(0)
+        };
+        for captures in scanner.get_pattern().captures_iter(&rest[..cut]) {
+            if let Some(broken) = captures.get(5)
+                && !is_final
+                && ["<!--", "<![CDATA[", "<?"]
+                    .iter()
+                    .any(|opening| rest[broken.start()..].starts_with(opening))
+            {
+                cut = broken.start();
+                break;
+            }
+            scanner.on_tag(&captures)?;
+        }
+        rest.drain(..cut);
+        if rest.len() > MAX_REST_LENGTH {
+            return Err(create_malformed_error());
+        }
+
+        if is_final {
+            return scanner.finish();
+        }
+    }
 }
 
 fn read_chunk(reader: &mut impl Read, chunk: &mut [u8]) -> Result<usize> {
@@ -223,15 +260,6 @@ fn decode_chunk(decoder: &mut Decoder, bytes: &[u8], last: bool) -> String {
     text
 }
 
-// calamine decodes UTF-16 sheets too, which read as UTF-8 would show no tags
-fn detect_encoding(data: &[u8]) -> &'static encoding_rs::Encoding {
-    match data.get(..2) {
-        Some(b"\xff\xfe") | Some(b"<\x00") => UTF_16LE,
-        Some(b"\xfe\xff") | Some(b"\x00<") => UTF_16BE,
-        _ => UTF_8,
-    }
-}
-
 fn create_zip_error(error: zip::result::ZipError) -> Error {
     Error::Load(format!("Spreadsheet archive is not valid: {error}"))
 }
@@ -244,6 +272,10 @@ fn create_size_error() -> Error {
     Error::Load(format!(
         "Sheet is too large to load: it spans more than {MAX_SHEET_CELLS} cells"
     ))
+}
+
+fn create_malformed_error() -> Error {
+    Error::Load("Spreadsheet markup is malformed".to_string())
 }
 
 /// The used range of a sheet; every growth checks the cells it spans, plus `offset`.
@@ -274,10 +306,6 @@ impl Bounds {
         rows.saturating_mul(self.max_col - self.min_col + 1)
     }
 
-    fn get_is_inside(&self, row: i128, col: i128) -> bool {
-        self.min_row <= row && row <= self.max_row && self.min_col <= col && col <= self.max_col
-    }
-
     fn add(&mut self, from_row: i128, to_row: i128, from_col: i128, to_col: i128) -> Result<()> {
         if from_row >= self.min_row
             && to_row <= self.max_row
@@ -299,89 +327,9 @@ impl Bounds {
 
 trait TagScanner {
     fn get_pattern(&self) -> &'static Regex;
-    fn on_tags(&mut self, tags: Vec<Vec<String>>) -> Result<()>;
-    fn finish(&self) -> Result<Option<i128>>;
-}
-
-#[derive(Default)]
-struct TagReader {
-    rest: String,
-}
-
-impl TagReader {
-    fn push(&mut self, text: &str, last: bool, scanner: &mut dyn TagScanner) -> Result<()> {
-        let data = std::mem::take(&mut self.rest) + text;
-
-        // A tag cannot hold "<", so only the text from the last one can be incomplete
-        let cut = if last {
-            data.len()
-        } else {
-            data.rfind('<').unwrap_or(0)
-        };
-        self.rest = data[cut..].to_string();
-        if self.rest.len() > MAX_TAG_LENGTH {
-            return Err(Error::Load("Spreadsheet markup is malformed".to_string()));
-        }
-
-        let tags = scanner
-            .get_pattern()
-            .captures_iter(&data[..cut])
-            .map(|captures| {
-                captures
-                    .iter()
-                    .skip(1)
-                    .map(|group| group.map_or_else(String::new, |group| group.as_str().to_string()))
-                    .collect()
-            })
-            .collect();
-        scanner.on_tags(tags)
-    }
-}
-
-struct RelationshipReader {
-    folder: String,
-    targets: Vec<String>,
-}
-
-impl RelationshipReader {
-    fn new(folder: &str) -> Self {
-        Self {
-            folder: folder.to_string(),
-            targets: Vec::new(),
-        }
-    }
-}
-
-impl TagScanner for RelationshipReader {
-    fn get_pattern(&self) -> &'static Regex {
-        &RELATIONSHIP_TAG
-    }
-
-    fn on_tags(&mut self, tags: Vec<Vec<String>>) -> Result<()> {
-        for tag in tags {
-            // calamine only opens a sheet whose type names one. The whole tag is searched, so a
-            // decoy attribute such as `x:Type` hides nothing
-            if tag[1].contains("Type") && !tag[1].contains("sheet") {
-                continue;
-            }
-            let Some(target) = get_attribute(&tag[1], "Target").filter(|target| !target.is_empty())
-            else {
-                continue;
-            };
-            match target.strip_prefix('/') {
-                Some(target) => self.targets.push(target.to_string()),
-                None => {
-                    let path = format!("{}{target}", self.folder);
-                    self.targets.push(normalize_posix_path(&path));
-                    self.targets.push(path);
-                }
-            }
-        }
+    fn on_tag(&mut self, captures: &Captures) -> Result<()>;
+    fn finish(&mut self) -> Result<()> {
         Ok(())
-    }
-
-    fn finish(&self) -> Result<Option<i128>> {
-        Ok(None)
     }
 }
 
@@ -399,127 +347,238 @@ impl Default for XlsxFastScanner {
         Self {
             is_exact: true,
             letters: Default::default(),
-            min_row: 0,
+            min_row: i128::MAX,
             max_row: 0,
         }
     }
 }
 
-impl TagScanner for XlsxFastScanner {
+impl XlsxFastScanner {
+    fn count(&self) -> Option<i128> {
+        if !self.is_exact {
+            return None;
+        }
+        let cols = || {
+            self.letters
+                .iter()
+                .map(|letters| parse_column_letters(letters))
+        };
+        let (Some(min_col), Some(max_col)) = (cols().min(), cols().max()) else {
+            return Some(0);
+        };
+        Some((self.max_row - self.min_row + 1) * (max_col - min_col + 1))
+    }
+}
+
+impl TagScanner for &mut XlsxFastScanner {
     fn get_pattern(&self) -> &'static Regex {
         &XLSX_FAST_TAG
     }
 
-    fn on_tags(&mut self, tags: Vec<Vec<String>>) -> Result<()> {
-        if tags.is_empty() || !self.is_exact {
-            return Ok(());
-        }
-        if tags.iter().any(|tag| tag[0].is_empty()) {
+    fn on_tag(&mut self, captures: &Captures) -> Result<()> {
+        let (Some(letters), Some(digits)) = (captures.get(1), captures.get(2)) else {
             self.is_exact = false;
             return Ok(());
+        };
+        let row = parse_digits(digits.as_str(), 7)?;
+        self.min_row = self.min_row.min(row);
+        self.max_row = self.max_row.max(row);
+        if !self.letters.contains(letters.as_str()) {
+            self.letters.insert(letters.as_str().to_string());
         }
-        for tag in tags {
-            let row: i128 = tag[1].parse().unwrap_or_default();
-            self.letters.insert(tag[0].clone());
-            self.min_row = if self.min_row == 0 {
-                row
-            } else {
-                self.min_row.min(row)
+        Ok(())
+    }
+}
+
+trait XmlVisitor {
+    fn on_start(&mut self, name: &str, attrs: &str, is_empty: bool) -> Result<()>;
+    fn on_end(&mut self, _name: &str) -> Result<()> {
+        Ok(())
+    }
+}
+
+/// Reads every tag of a well-nested document, and fails on any other.
+struct XmlScanner<'a, V> {
+    visitor: &'a mut V,
+    // The open tags' names one after another, and where each starts
+    names: String,
+    starts: Vec<usize>,
+}
+
+impl<'a, V: XmlVisitor> XmlScanner<'a, V> {
+    fn new(visitor: &'a mut V) -> Self {
+        Self {
+            visitor,
+            names: String::new(),
+            starts: Vec::new(),
+        }
+    }
+}
+
+impl<V: XmlVisitor> TagScanner for XmlScanner<'_, V> {
+    fn get_pattern(&self) -> &'static Regex {
+        &TOKEN
+    }
+
+    fn on_tag(&mut self, captures: &Captures) -> Result<()> {
+        let Some(name) = captures.get(2).map(|name| name.as_str()) else {
+            return match captures.get(5) {
+                Some(_) => Err(create_malformed_error()),
+                None => Ok(()),
             };
-            self.max_row = self.max_row.max(row);
+        };
+        let attrs = &captures[3];
+        let is_empty = !captures[4].is_empty();
+
+        if !captures[1].is_empty() {
+            let start = self.starts.pop().ok_or_else(create_malformed_error)?;
+            if !attrs.is_empty() || is_empty || &self.names[start..] != name {
+                return Err(create_malformed_error());
+            }
+            self.names.truncate(start);
+            return self.visitor.on_end(name);
+        }
+
+        self.visitor.on_start(name, attrs, is_empty)?;
+        if is_empty {
+            return self.visitor.on_end(name);
+        }
+        self.starts.push(self.names.len());
+        self.names.push_str(name);
+        if self.starts.len() > MAX_DEPTH {
+            return Err(create_malformed_error());
         }
         Ok(())
     }
 
-    fn finish(&self) -> Result<Option<i128>> {
-        if !self.is_exact {
-            return Ok(None);
+    fn finish(&mut self) -> Result<()> {
+        if self.starts.is_empty() {
+            Ok(())
+        } else {
+            Err(create_malformed_error())
         }
-        let cols: Vec<i128> = self
-            .letters
-            .iter()
-            .map(|letters| parse_column_letters(letters))
-            .collect();
-        let (Some(min_col), Some(max_col)) = (cols.iter().min(), cols.iter().max()) else {
-            return Ok(Some(0));
-        };
-        Ok(Some(
-            (self.max_row - self.min_row + 1) * (max_col - min_col + 1),
-        ))
     }
 }
 
+struct RelationshipReader {
+    folder: String,
+    targets: Vec<String>,
+}
+
+impl XmlVisitor for RelationshipReader {
+    fn on_start(&mut self, name: &str, attrs: &str, _is_empty: bool) -> Result<()> {
+        if get_local_name(name) != "Relationship" {
+            return Ok(());
+        }
+        let attributes = read_attributes(attrs)?;
+        if get_attribute(&attributes, "Type").is_some_and(|kind| kind.ends_with("sheet")) {
+            let target = get_attribute(&attributes, "Target").unwrap_or_default();
+            self.targets
+                .push(normalize_name(&match target.strip_prefix('/') {
+                    Some(target) => target.to_string(),
+                    None => format!("{}{target}", self.folder),
+                }));
+        }
+        Ok(())
+    }
+}
+
+/// calamine's own state: a row without a number keeps the count of the rows closed so far, and
+/// a cell without a reference follows the last column, in the row the row tag set.
 struct XlsxScanner {
     bounds: Bounds,
-    columns: HashMap<String, i128>,
+    is_data: bool,
+    is_done: bool,
+    is_cell: bool,
     row: i128,
     col: i128,
 }
 
 impl XlsxScanner {
-    fn new(bounds: Bounds) -> Self {
+    fn new(offset: i128) -> Self {
         Self {
-            bounds,
-            columns: HashMap::new(),
-            row: 0,
-            col: 0,
+            bounds: Bounds::new(offset),
+            is_data: false,
+            is_done: false,
+            is_cell: false,
+            row: 1,
+            col: 1,
         }
     }
 }
 
-impl TagScanner for XlsxScanner {
-    fn get_pattern(&self) -> &'static Regex {
-        &XLSX_TAG
+impl XmlVisitor for XlsxScanner {
+    fn on_start(&mut self, name: &str, attrs: &str, is_empty: bool) -> Result<()> {
+        let name = get_local_name(name);
+        if self.is_done || !matches!(name, "c" | "row" | "sheetData") {
+            return Ok(());
+        }
+        if self.is_cell {
+            return Err(create_malformed_error());
+        }
+        if name == "sheetData" {
+            self.is_data = true;
+            return Ok(());
+        }
+        if !self.is_data {
+            return Ok(());
+        }
+
+        let attributes = read_attributes(attrs)?;
+        let reference = get_attribute(&attributes, "r");
+        if name == "row" {
+            if let Some(reference) = reference {
+                self.row = parse_digits(reference, 7)?;
+            }
+            return Ok(());
+        }
+
+        self.is_cell = true;
+        let mut row = self.row;
+        if let Some(reference) = reference {
+            let digits = reference.trim_start_matches(|char: char| char.is_ascii_alphabetic());
+            let letters = &reference[..reference.len() - digits.len()];
+            if letters.is_empty() || letters.len() > 3 {
+                return Err(create_malformed_error());
+            }
+            self.col = parse_column_letters(letters);
+            row = parse_digits(digits, 7)?;
+        }
+        if is_empty {
+            return Ok(());
+        }
+        self.bounds.add(row, row, self.col, self.col)
     }
 
-    fn on_tags(&mut self, tags: Vec<Vec<String>>) -> Result<()> {
-        for tag in tags {
-            let (name, attrs) = (&tag[0], &tag[1]);
-            let reference = get_attribute(attrs, "r");
-
-            if name == "row" {
-                let number = to_number(reference.as_deref());
-                self.row = if number != 0 { number } else { self.row + 1 };
-                self.col = 0;
-                continue;
-            }
-
-            let reference = reference.unwrap_or_default();
-            let letters = reference.trim_end_matches(|char: char| char.is_ascii_digit());
-            let digits = &reference[letters.len()..];
-            if !letters.is_empty()
-                && letters.chars().all(|char| char.is_ascii_alphabetic())
-                && !digits.is_empty()
-            {
-                let col = match self.columns.get(letters) {
-                    Some(&col) => col,
-                    None => parse_column_letters(letters),
-                };
-                self.columns.insert(letters.to_string(), col);
-                self.col = col;
-                self.row = parse_saturating(digits);
-            } else {
+    fn on_end(&mut self, name: &str) -> Result<()> {
+        if !self.is_data || self.is_done {
+            return Ok(());
+        }
+        match get_local_name(name) {
+            "c" => {
+                self.is_cell = false;
                 self.col += 1;
             }
-
-            if !attrs.ends_with('/') && !self.bounds.get_is_inside(self.row, self.col) {
-                self.bounds.add(self.row, self.row, self.col, self.col)?;
+            "row" => {
+                self.row += 1;
+                self.col = 1;
             }
+            "sheetData" => self.is_done = true,
+            _ => {}
         }
         Ok(())
-    }
-
-    fn finish(&self) -> Result<Option<i128>> {
-        Ok(Some(self.bounds.count()))
     }
 }
 
 struct OdsScanner {
-    offset: i128,
     previous: i128,
     bounds: Bounds,
+    is_table: bool,
+    is_row: bool,
+    is_cell: bool,
     row: i128,
     col: i128,
+    read: i128,
     row_repeat: i128,
     row_min_col: i128,
     row_max_col: i128,
@@ -528,115 +587,137 @@ struct OdsScanner {
 impl OdsScanner {
     fn new(offset: i128) -> Self {
         Self {
-            offset,
-            previous: 0,
+            previous: offset,
             bounds: Bounds::new(offset),
+            is_table: false,
+            is_row: false,
+            is_cell: false,
             row: 0,
             col: 0,
+            read: 0,
             row_repeat: 1,
             row_min_col: i128::MAX,
             row_max_col: 0,
         }
     }
+}
 
-    fn on_tag(&mut self, is_closing: bool, name: &str, attrs: &str) -> Result<()> {
-        let is_empty = attrs.ends_with('/');
-
-        if name == "table" && !is_closing {
+impl XmlVisitor for OdsScanner {
+    fn on_start(&mut self, name: &str, attrs: &str, is_empty: bool) -> Result<()> {
+        if name == "table:table" {
+            // calamine ends the outer table where the inner one ends
+            if self.is_table {
+                return Err(create_malformed_error());
+            }
+            self.is_table = true;
             self.previous += self.bounds.count();
-            self.bounds = Bounds::new(self.offset + self.previous);
+            self.bounds = Bounds::new(self.previous);
             self.row = 0;
-            return Ok(());
-        }
-
-        if name == "table-row" {
-            if !is_closing {
-                self.row_repeat = get_repeat(attrs, "number-rows-repeated");
-                self.col = 0;
+            self.read = 0;
+        } else if name == "table:table-row" && self.is_table {
+            if self.is_row {
+                return Err(create_malformed_error());
             }
-            if is_closing || is_empty {
-                if self.row_max_col != 0 {
-                    self.bounds.add(
-                        self.row + 1,
-                        self.row.saturating_add(self.row_repeat),
-                        self.row_min_col,
-                        self.row_max_col,
-                    )?;
-                }
-                self.row = self.row.saturating_add(self.row_repeat);
-                self.row_min_col = i128::MAX;
-                self.row_max_col = 0;
+            self.is_row = true;
+            self.row_repeat = read_repeat(attrs, "table:number-rows-repeated")?;
+            self.row_min_col = i128::MAX;
+            self.row_max_col = 0;
+            self.col = 0;
+        } else if get_is_ods_cell(name) && self.is_row {
+            if self.is_cell {
+                return Err(create_malformed_error());
             }
-            return Ok(());
-        }
-
-        if name != "table" && !is_closing {
+            self.is_cell = true;
             let start = self.col + 1;
-            self.col = self
-                .col
-                .saturating_add(get_repeat(attrs, "number-columns-repeated"));
-            if !is_empty || get_attribute(attrs, "value-type").is_some() {
+            self.col += read_repeat(attrs, "table:number-columns-repeated")?;
+            if !is_empty || get_has_ods_value(attrs)? {
                 self.row_min_col = self.row_min_col.min(start);
                 self.row_max_col = self.row_max_col.max(self.col);
             }
         }
         Ok(())
     }
-}
 
-impl TagScanner for OdsScanner {
-    fn get_pattern(&self) -> &'static Regex {
-        &ODS_TAG
-    }
-
-    fn on_tags(&mut self, tags: Vec<Vec<String>>) -> Result<()> {
-        for tag in tags {
-            self.on_tag(tag[0] == "/", &tag[1], &tag[2])?;
+    fn on_end(&mut self, name: &str) -> Result<()> {
+        if name == "table:table" {
+            self.is_table = false;
+        } else if get_is_ods_cell(name) {
+            self.is_cell = false;
+        } else if name == "table:table-row" && self.is_row {
+            self.is_row = false;
+            if self.row_max_col > 0 {
+                // calamine holds every row from its first column before it trims the range
+                self.read += self.row_max_col;
+                if self.previous + self.read > MAX_SHEET_CELLS {
+                    return Err(create_size_error());
+                }
+                self.bounds.add(
+                    self.row + 1,
+                    self.row + self.row_repeat,
+                    self.row_min_col,
+                    self.row_max_col,
+                )?;
+            }
+            self.row += self.row_repeat;
         }
         Ok(())
     }
+}
 
-    fn finish(&self) -> Result<Option<i128>> {
-        Ok(Some(self.previous + self.bounds.count()))
+fn get_is_ods_cell(name: &str) -> bool {
+    matches!(name, "table:table-cell" | "table:covered-table-cell")
+}
+
+fn get_has_ods_value(attrs: &str) -> Result<bool> {
+    if !attrs.contains("value") && !attrs.contains("formula") {
+        return Ok(false);
     }
+    Ok(read_attributes(attrs)?.iter().any(|(name, _)| {
+        ["value", "value-type", "formula"]
+            .iter()
+            .any(|suffix| name.ends_with(suffix))
+    }))
 }
 
-fn get_attribute(attrs: &str, name: &str) -> Option<String> {
-    let quick = format!(" {name}=\"");
-    if let Some(rest) = attrs.strip_prefix(&quick) {
-        return rest.find('"').map(|end| rest[..end].to_string());
-    }
-
-    let mut patterns = ATTRIBUTES.lock().unwrap();
-    let pattern = patterns.entry(name.to_string()).or_insert_with(|| {
-        Regex::new(&format!(
-            r#"(?:^|\s)(?:[\w.-]+:)?{name}\s*=\s*(?:"([^"]*)"|'([^']*)')"#
-        ))
-        .unwrap()
-    });
-    let captures = pattern.captures(attrs)?;
-    captures
-        .get(1)
-        .or_else(|| captures.get(2))
-        .map(|value| value.as_str().to_string())
+fn get_local_name(name: &str) -> &str {
+    name.split_once(':').map_or(name, |(_, local)| local)
 }
 
-fn get_repeat(attrs: &str, name: &str) -> i128 {
-    to_number(get_attribute(attrs, name).as_deref()).max(1)
-}
-
-fn to_number(value: Option<&str>) -> i128 {
-    match value {
-        Some(value) if !value.is_empty() && value.chars().all(|char| char.is_ascii_digit()) => {
-            parse_saturating(value)
+fn read_attributes(attrs: &str) -> Result<Vec<(&str, &str)>> {
+    let mut attributes: Vec<(&str, &str)> = Vec::new();
+    for captures in ATTRIBUTE.captures_iter(attrs) {
+        let (_, [name, value]) = captures.extract();
+        if get_attribute(&attributes, name).is_some() {
+            return Err(create_malformed_error());
         }
-        _ => 0,
+        attributes.push((name, &value[1..value.len() - 1]));
+    }
+    Ok(attributes)
+}
+
+fn get_attribute<'a>(attributes: &[(&str, &'a str)], name: &str) -> Option<&'a str> {
+    attributes
+        .iter()
+        .find(|(key, _)| *key == name)
+        .map(|(_, value)| *value)
+}
+
+fn read_repeat(attrs: &str, name: &str) -> Result<i128> {
+    if !attrs.contains(name) {
+        return Ok(1);
+    }
+    let attributes = read_attributes(attrs)?;
+    match get_attribute(&attributes, name).map_or(Ok(1), |value| parse_digits(value, 10))? {
+        0 => Err(create_malformed_error()),
+        repeat => Ok(repeat),
     }
 }
 
-/// Digits beyond any real sheet size saturate: the size check rejects them either way.
-fn parse_saturating(digits: &str) -> i128 {
-    digits.parse().unwrap_or(i128::MAX / 4)
+fn parse_digits(value: &str, max_length: usize) -> Result<i128> {
+    if value.len() > max_length || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(create_malformed_error());
+    }
+    value.parse().map_err(|_| create_malformed_error())
 }
 
 fn parse_column_letters(letters: &str) -> i128 {
@@ -644,22 +725,4 @@ fn parse_column_letters(letters: &str) -> i128 {
         .to_ascii_uppercase()
         .bytes()
         .fold(0, |col, letter| col * 26 + letter as i128 - 64)
-}
-
-/// Python's `posixpath.normpath` for a relative path.
-fn normalize_posix_path(path: &str) -> String {
-    let mut parts: Vec<&str> = Vec::new();
-    for part in path.split('/') {
-        match part {
-            "" | "." => {}
-            ".." if parts.last().is_some_and(|last| *last != "..") => {
-                parts.pop();
-            }
-            part => parts.push(part),
-        }
-    }
-    if parts.is_empty() {
-        return ".".to_string();
-    }
-    parts.join("/")
 }

@@ -163,9 +163,13 @@ a structural convention. Move a test and its `fixtures/` together: `resolveSnaps
   naming `XFD1048576` aborts the process: `readSheetRows` first runs `assertSheetSize`
   (`helpers/guard.ts`), which streams the sheet XML and refuses more than 50M cells. It must
   see what calamine sees: entries from the zip's central directory (`helpers/zip.ts`, which allows
-  prepended data), sheets from `xl/_rels/workbook.xml.rels`, UTF-16 decoded, duplicate names
-  refused, and a tag pattern that honours quotes, since a `>` in an attribute can hide the `r`
-  after it. A file passes once per size and mtime, so dialect inference and the load share it
+  prepended data), names without regard to case or slash, sheets from every `_rels/*.rels` (the
+  workbook may have any name or folder), and calamine's own row and column counting for a cell
+  without `r`. Never add a pattern that skips what it cannot read: the token regex ends in a bare
+  `<` that fails the file, which is what stops a comment, a decoy `x:Target` or a repeated
+  attribute from hiding a tag. The three twins' guards are one algorithm, so a fix lands in all;
+  check it by fuzzing small sheets against the size calamine loads, not by reasoning alone.
+  A file passes once per size and mtime, so dialect inference and the load share it
 - **Custom table checks** (`typescript/table/actions/check/inspect.ts`) add one scan for every
   row condition and one select per condition kind for the aggregates. Whether a check is a row
   or a table check comes from running it on two typed null rows (one row back means an

@@ -10,6 +10,7 @@ from fairspec_dataset import write_temp_file
 from ..guard import assert_sheet_size
 
 TOO_LARGE = "Sheet is too large to load"
+MALFORMED = "Spreadsheet markup is malformed"
 
 
 class TestAssertSheetSize:
@@ -85,19 +86,96 @@ class TestAssertSheetSize:
         with pytest.raises(Exception, match=TOO_LARGE):
             assert_sheet_size(path)
 
-    def test_should_scan_a_sheet_the_workbook_relationships_place_elsewhere(self):
-        relationships = (
-            '<Relationships><Relationship Id="rId1" Target="data/s.xml"/></Relationships>'
-        )
-        path = write_temp_file(
-            _zip(
-                {
-                    "xl/_rels/workbook.xml.rels": relationships,
-                    "xl/data/s.xml": _create_sheet(FAR_CELLS),
-                }
-            )
+    @pytest.mark.parametrize(
+        ("folder", "workbook"),
+        [
+            ("xl/", "workbook.xml"),
+            ("xl/", "book.xml"),
+            ("other/", "workbook.xml"),
+            ("", "w.xml"),
+        ],
+    )
+    def test_should_scan_a_sheet_the_workbook_relationships_place_elsewhere(
+        self, folder: str, workbook: str
+    ):
+        path = _write_moved_sheet(f"{folder}_rels/{workbook}.rels", f"{folder}data/s.xml")
+        with pytest.raises(Exception, match=TOO_LARGE):
+            assert_sheet_size(path)
+
+    def test_should_scan_a_sheet_behind_a_decoy_target(self):
+        path = _write_moved_sheet(
+            "xl/_rels/workbook.xml.rels", "xl/data/s.xml", 'x:Target="no" x:Type="image"'
         )
         with pytest.raises(Exception, match=TOO_LARGE):
+            assert_sheet_size(path)
+
+    def test_should_scan_a_sheet_behind_a_commented_relationship(self):
+        path = _write_moved_sheet(
+            "xl/_rels/workbook.xml.rels",
+            "xl/data/s.xml",
+            before='<!-- <Relationship a=" -->',
+            after='<!-- "> -->',
+        )
+        with pytest.raises(Exception, match=TOO_LARGE):
+            assert_sheet_size(path)
+
+    def test_should_scan_a_sheet_stored_under_backslashes(self):
+        path = _write_moved_sheet("xl/_rels/workbook.xml.rels", "xl\\data\\s.xml")
+        with pytest.raises(Exception, match=TOO_LARGE):
+            assert_sheet_size(path)
+
+    def test_should_reject_a_relationship_to_a_missing_sheet(self):
+        path = _write_moved_sheet("xl/_rels/workbook.xml.rels", "xl/other/s.xml")
+        with pytest.raises(Exception, match="misses a sheet"):
+            assert_sheet_size(path)
+
+    @pytest.mark.parametrize(
+        "rows",
+        [
+            '<row><c x:r="A2" r="XFD1048576"><v>1</v></c></row>',
+            '<!-- <c a=" --><row><c r="XFD1048576"><v>1</v></c></row><!-- "> -->',
+            '<row r="1048576"><c r="XFC1"/><c><v>1</v></c></row>',
+        ],
+    )
+    def test_should_place_a_cell_where_calamine_does(self, rows: str):
+        path = _write_xlsx('<row r="1"><c r="A1"><v>1</v></c></row>' + rows)
+        with pytest.raises(Exception, match=TOO_LARGE):
+            assert_sheet_size(path)
+
+    @pytest.mark.parametrize(
+        "rows",
+        [
+            '<row><c r="A2" r="XFD1048576"><v>1</v></c></row>',
+            '<row><c r="A4294967297"><v>1</v></c></row>',
+            '<row><c t="<"><v>1</v></c></row>',
+            '<row><c><v><c r="A1"/></v></c></row>',
+            "<row><c><v>1</v></row></c>",
+            "<row><c>\x00</c></row>",
+        ],
+    )
+    def test_should_reject_ambiguous_markup(self, rows: str):
+        with pytest.raises(Exception, match=MALFORMED):
+            assert_sheet_size(_write_xlsx(rows))
+
+    def test_should_read_a_comment_longer_than_a_chunk(self):
+        comment = "<!--" + "<c>" * 500_000 + "-->"
+        path = _write_xlsx(f"{comment}<row><c><v>1</v></c></row>")
+        assert_sheet_size(path)
+
+    def test_should_reject_ods_rows_starting_far_from_the_first_column(self):
+        path = _write_ods(
+            '<table:table-row><table:table-cell table:number-columns-repeated="16383"/>'
+            '<table:table-cell office:value="1"/></table:table-row>' * 3_100
+        )
+        with pytest.raises(Exception, match=TOO_LARGE):
+            assert_sheet_size(path)
+
+    def test_should_reject_an_ods_cell_repeated_zero_times(self):
+        path = _write_ods(
+            '<table:table-row><table:table-cell table:number-columns-repeated="0"/>'
+            "</table:table-row>"
+        )
+        with pytest.raises(Exception, match=MALFORMED):
             assert_sheet_size(path)
 
     def test_should_reject_an_archive_with_duplicate_entries(self):
@@ -114,13 +192,13 @@ class TestAssertSheetSize:
         with pytest.raises(Exception, match="duplicate entries"):
             assert_sheet_size(path)
 
-    def test_should_decode_a_utf_16_sheet(self):
+    def test_should_reject_a_utf_16_sheet(self):
         sheet = ("\ufeff" + _create_sheet(FAR_CELLS)).encode("utf-16-le")
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
             archive.writestr("xl/worksheets/sheet1.xml", sheet)
         path = write_temp_file(buffer.getvalue())
-        with pytest.raises(Exception, match=TOO_LARGE):
+        with pytest.raises(Exception, match=MALFORMED):
             assert_sheet_size(path)
 
 
@@ -140,6 +218,17 @@ def _create_sheet(sheet_data: str) -> str:
 
 def _write_xlsx(sheet_data: str) -> str:
     return write_temp_file(_zip({"xl/worksheets/sheet1.xml": _create_sheet(sheet_data)}))
+
+
+def _write_moved_sheet(
+    relationships: str, sheet: str, attrs: str = "", *, before: str = "", after: str = ""
+) -> str:
+    kind = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"
+    text = (
+        f'<Relationships>{before}<Relationship Id="rId1" {attrs} Type="{kind}" '
+        f'Target="data/s.xml"/>{after}</Relationships>'
+    )
+    return write_temp_file(_zip({relationships: text, sheet: _create_sheet(FAR_CELLS)}))
 
 
 def _write_ods(rows: str) -> str:

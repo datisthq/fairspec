@@ -6,6 +6,8 @@ use zip::write::{SimpleFileOptions, ZipWriter};
 use crate::plugins::xlsx::helpers::guard::assert_sheet_size;
 
 const TOO_LARGE: &str = "Sheet is too large to load";
+const MALFORMED: &str = "Spreadsheet markup is malformed";
+const RELATIONSHIPS: &str = "xl/_rels/workbook.xml.rels";
 const FAR_CELLS: &str = "<row r=\"1\"><c r=\"A1\"><v>1</v></c></row>\
     <row r=\"1048576\"><c r=\"XFD1048576\"><v>1</v></c></row>";
 
@@ -139,54 +141,105 @@ fn test_should_find_a_zip_archive_behind_prepended_data() {
     assert_error(&path, TOO_LARGE);
 }
 
-#[test]
-fn test_should_scan_a_sheet_the_workbook_relationships_place_elsewhere() {
-    let relationships =
-        "<Relationships><Relationship Id=\"rId1\" Target=\"data/s.xml\"/></Relationships>";
-    let path = write_file(create_zip(&[
-        ("xl/_rels/workbook.xml.rels", relationships.as_bytes()),
-        ("xl/data/s.xml", create_sheet(FAR_CELLS).as_bytes()),
-    ]));
-    assert_error(&path, TOO_LARGE);
-}
-
-fn write_moved_workbook(folder: &str, name: &str) -> String {
-    let base = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-    let package = format!(
-        "<Relationships><Relationship Id=\"rId1\" Type=\"{base}/officeDocument\" \
-         Target=\"{folder}{name}\"/></Relationships>"
-    );
-    let workbook = format!(
-        "<workbook xmlns:r=\"{base}\"><sheets>\
-         <sheet name=\"S\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>"
-    );
-    let relationships = format!(
-        "<Relationships><Relationship Id=\"rId1\" x:Type=\"image\" Type=\"{base}/worksheet\" \
-         Target=\"data/s.xml\"/></Relationships>"
+fn write_moved_sheet(relationships: &str, sheet: &str, attrs: &str, around: [&str; 2]) -> String {
+    let [before, after] = around;
+    let text = format!(
+        r#"<Relationships>{before}<Relationship Id="rId1" {attrs} Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="data/s.xml"/>{after}</Relationships>"#
     );
     write_file(create_zip(&[
-        ("_rels/.rels", package.as_bytes()),
-        (&format!("{folder}{name}"), workbook.as_bytes()),
-        (
-            &format!("{folder}_rels/{name}.rels"),
-            relationships.as_bytes(),
-        ),
-        (
-            &format!("{folder}data/s.xml"),
-            create_sheet(FAR_CELLS).as_bytes(),
-        ),
+        (relationships, text.as_bytes()),
+        (sheet, create_sheet(FAR_CELLS).as_bytes()),
     ]))
 }
 
 #[test]
-fn test_should_scan_the_sheets_of_a_renamed_workbook() {
-    assert_error(&write_moved_workbook("xl/", "book.xml"), TOO_LARGE);
+fn test_should_scan_a_sheet_the_workbook_relationships_place_elsewhere() {
+    for (folder, workbook) in [
+        ("xl/", "workbook.xml"),
+        ("xl/", "book.xml"),
+        ("other/", "workbook.xml"),
+        ("", "w.xml"),
+    ] {
+        let relationships = format!("{folder}_rels/{workbook}.rels");
+        let sheet = format!("{folder}data/s.xml");
+        assert_error(
+            &write_moved_sheet(&relationships, &sheet, "", ["", ""]),
+            TOO_LARGE,
+        );
+    }
 }
 
 #[test]
-fn test_should_scan_the_sheets_of_a_workbook_in_another_folder() {
-    assert_error(&write_moved_workbook("other/", "workbook.xml"), TOO_LARGE);
-    assert_error(&write_moved_workbook("", "workbook.xml"), TOO_LARGE);
+fn test_should_scan_a_sheet_behind_a_decoy_target() {
+    let attrs = r#"x:Target="no" x:Type="image""#;
+    let path = write_moved_sheet(RELATIONSHIPS, "xl/data/s.xml", attrs, ["", ""]);
+    assert_error(&path, TOO_LARGE);
+}
+
+#[test]
+fn test_should_scan_a_sheet_behind_a_commented_relationship() {
+    let around = [r#"<!-- <Relationship a=" -->"#, r#"<!-- "> -->"#];
+    let path = write_moved_sheet(RELATIONSHIPS, "xl/data/s.xml", "", around);
+    assert_error(&path, TOO_LARGE);
+}
+
+#[test]
+fn test_should_scan_a_sheet_stored_under_backslashes() {
+    let path = write_moved_sheet(RELATIONSHIPS, r"xl\data\s.xml", "", ["", ""]);
+    assert_error(&path, TOO_LARGE);
+}
+
+#[test]
+fn test_should_reject_a_relationship_to_a_missing_sheet() {
+    let path = write_moved_sheet(RELATIONSHIPS, "xl/other/s.xml", "", ["", ""]);
+    assert_error(&path, "misses a sheet");
+}
+
+#[test]
+fn test_should_place_a_cell_where_calamine_does() {
+    for rows in [
+        r#"<row><c x:r="A2" r="XFD1048576"><v>1</v></c></row>"#,
+        r#"<!-- <c a=" --><row><c r="XFD1048576"><v>1</v></c></row><!-- "> -->"#,
+        r#"<row r="1048576"><c r="XFC1"/><c><v>1</v></c></row>"#,
+    ] {
+        let path = write_xlsx(&format!(r#"<row r="1"><c r="A1"><v>1</v></c></row>{rows}"#));
+        assert_error(&path, TOO_LARGE);
+    }
+}
+
+#[test]
+fn test_should_reject_ambiguous_markup() {
+    for rows in [
+        r#"<row><c r="A2" r="XFD1048576"><v>1</v></c></row>"#,
+        r#"<row><c r="A4294967297"><v>1</v></c></row>"#,
+        r#"<row><c t="<"><v>1</v></c></row>"#,
+        r#"<row><c><v><c r="A1"/></v></c></row>"#,
+        "<row><c><v>1</v></row></c>",
+        "<row><c>\0</c></row>",
+    ] {
+        assert_error(&write_xlsx(rows), MALFORMED);
+    }
+}
+
+#[test]
+fn test_should_read_a_comment_longer_than_a_chunk() {
+    let comment = format!("<!--{}-->", "<c>".repeat(500_000));
+    let path = write_xlsx(&format!("{comment}<row><c><v>1</v></c></row>"));
+    assert_sheet_size(&path).unwrap();
+}
+
+#[test]
+fn test_should_reject_ods_rows_starting_far_from_the_first_column() {
+    let row = r#"<table:table-row><table:table-cell table:number-columns-repeated="16383"/><table:table-cell office:value="1"/></table:table-row>"#;
+    assert_error(&write_ods(&row.repeat(3_100)), TOO_LARGE);
+}
+
+#[test]
+fn test_should_reject_an_ods_cell_repeated_zero_times() {
+    let path = write_ods(
+        r#"<table:table-row><table:table-cell table:number-columns-repeated="0"/></table:table-row>"#,
+    );
+    assert_error(&path, MALFORMED);
 }
 
 #[test]
@@ -210,11 +263,11 @@ fn test_should_reject_an_archive_with_duplicate_entries() {
 }
 
 #[test]
-fn test_should_decode_a_utf_16_sheet() {
+fn test_should_reject_a_utf_16_sheet() {
     let sheet: Vec<u8> = format!("\u{feff}{}", create_sheet(FAR_CELLS))
         .encode_utf16()
         .flat_map(u16::to_le_bytes)
         .collect();
     let path = write_file(create_zip(&[("xl/worksheets/sheet1.xml", &sheet)]));
-    assert_error(&path, TOO_LARGE);
+    assert_error(&path, MALFORMED);
 }
