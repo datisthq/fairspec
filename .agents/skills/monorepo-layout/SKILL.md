@@ -115,7 +115,7 @@ never picks them up. Root `tsconfig.json` includes `.scripts/` so `pnpm check:ty
   the release its version already has checksums, so the generator skips and nothing changes
 - A publish job that fails after its tag exists never runs again on push: release-please has
   nothing left to tag. Run `release.yaml` by hand (`gh workflow run release.yaml -f
-sections="python rust"`): it skips release-please and publishes those sections at their
+  sections="python rust"`): it skips release-please and publishes those sections at their
   manifest version, from their existing tags. Every publish step must tolerate a partial earlier
   run — `uv publish --check-url` skips wheels already on PyPI, pnpm skips published versions
 - Release assets go up with `gh release upload --clobber`, never an action that edits the

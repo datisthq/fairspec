@@ -14,7 +14,7 @@ lefthook pre-push hook and CI.
 - Never re-run a check that passed if nothing it covers has changed.
 - Never chain two heavy commands in one call. One that fails hides the cost of the other.
 - Say in the report which slice ran (e.g. "fmt on 3 files, docs guard, `pnpm -C typescript test:unit
-table/`, `pnpm -C typescript check:types`"). Never write "tests pass" for a slice.
+  table/`, `pnpm -C typescript check:types`"). Never write "tests pass" for a slice.
 
 ## What each check costs
 

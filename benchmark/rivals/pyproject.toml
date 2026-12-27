@@ -19,3 +19,5 @@ dependencies = [
 [tool.uv]
 package = false
 exclude-newer = "2026-10-13T00:00:00Z"
+# GHSA-6q48-6c7w-9gw2 is fixed after the cutoff
+exclude-newer-package = { certifi = "2026-10-26T00:00:00Z" }

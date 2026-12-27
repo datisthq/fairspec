@@ -12,7 +12,7 @@ homepage.workspace = true
 name = "fairspec_table"
 
 [dependencies]
-calamine = { version = "0.36", features = ["chrono"] }
+calamine = { version = "0.38", features = ["chrono"] }
 chrono = "0.4"
 encoding_rs = "0.8"
 fairspec-dataset.workspace = true

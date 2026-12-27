@@ -150,6 +150,45 @@ fn test_should_scan_a_sheet_the_workbook_relationships_place_elsewhere() {
     assert_error(&path, TOO_LARGE);
 }
 
+fn write_moved_workbook(folder: &str, name: &str) -> String {
+    let base = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    let package = format!(
+        "<Relationships><Relationship Id=\"rId1\" Type=\"{base}/officeDocument\" \
+         Target=\"{folder}{name}\"/></Relationships>"
+    );
+    let workbook = format!(
+        "<workbook xmlns:r=\"{base}\"><sheets>\
+         <sheet name=\"S\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>"
+    );
+    let relationships = format!(
+        "<Relationships><Relationship Id=\"rId1\" x:Type=\"image\" Type=\"{base}/worksheet\" \
+         Target=\"data/s.xml\"/></Relationships>"
+    );
+    write_file(create_zip(&[
+        ("_rels/.rels", package.as_bytes()),
+        (&format!("{folder}{name}"), workbook.as_bytes()),
+        (
+            &format!("{folder}_rels/{name}.rels"),
+            relationships.as_bytes(),
+        ),
+        (
+            &format!("{folder}data/s.xml"),
+            create_sheet(FAR_CELLS).as_bytes(),
+        ),
+    ]))
+}
+
+#[test]
+fn test_should_scan_the_sheets_of_a_renamed_workbook() {
+    assert_error(&write_moved_workbook("xl/", "book.xml"), TOO_LARGE);
+}
+
+#[test]
+fn test_should_scan_the_sheets_of_a_workbook_in_another_folder() {
+    assert_error(&write_moved_workbook("other/", "workbook.xml"), TOO_LARGE);
+    assert_error(&write_moved_workbook("", "workbook.xml"), TOO_LARGE);
+}
+
 #[test]
 fn test_should_reject_an_archive_with_duplicate_entries() {
     // The zip writer refuses a duplicate name, so a second name of the same length is renamed

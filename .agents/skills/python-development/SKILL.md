@@ -213,7 +213,7 @@ relative import reaches beyond the top-level package.
 - **An options TypedDict holding a `pl.Expr` cannot be an MCP parameter**: pydantic builds no
   JSON schema for it. The tool takes a string-only twin (`SqlTableCheck` for `TableCheck`)
 - **A terminal command is `@command(...)` (fireargs) on `def verb_noun_command(input: XInput,
-context: Context) -> Output`**, routed in `program.py`. Inputs extend `CommandInput`
+  context: Context) -> Output`**, routed in `program.py`. Inputs extend `CommandInput`
   (`terminal/fairspec_terminal/models/input.py`), whose camelCase alias generator gives `--json`
   and `--llms` the TypeScript twin's keys while flags stay kebab-case; the shared option blocks
   are the `DialectParams` and `TableSchemaParams` mixins. Keep `fairspec --llms` tool names,

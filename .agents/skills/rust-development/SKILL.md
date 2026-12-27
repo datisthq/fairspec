@@ -104,7 +104,7 @@ positional parameters (`Option` where optional). Fallible actions return the cra
   Python. Polars failures map to `Error::Load` through `helpers::error::PolarsResultExt`
 - A CSV sink sets `check_extension: false`, or a `.tsv` path fails a check py-polars' `sink_csv` skips
 - Column normalization builds the same expressions as Python (`str().strptime` with `strict:
-false`, `%#z`, `replace_strict`, `list().eval` over `col("")`); a scale-only `pl.Decimal` is
+  false`, `%#z`, `replace_strict`, `list().eval` over `col("")`); a scale-only `pl.Decimal` is
   `Decimal(38, 18)`. `withText` runs first, through `strip_number_text` (`_shared/text.rs`,
   twin of Python's `_shared/text.py` and TypeScript's `-shared/text.ts`), before group and
   decimal characters are handled; its patterns avoid lookaround, which no twin's polars regex has
@@ -263,3 +263,5 @@ zstd) compile against musl too, and land under `target/<triple>/`. No Windows on
   version); a third `extra-files` entry, `$.workspace.dependencies.*.version`, bumps them. A
   new crate gets a line there too
 - Only a change to what the binary does is `feat`/`fix`
+- `calamine` stays on 0.38: 0.39 needs Rust 1.89, above the workspace's `rust-version`, and cargo
+  only notes that while locking. 0.39 also fixes RUSTSEC-2026-0628, so raise both together

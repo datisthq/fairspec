@@ -75,7 +75,7 @@ when the draft is wrong, instead of hand-editing every column:
 - Inference never adds `required`, `primaryKey`, `uniqueKeys`, `foreignKeys`, `enum` or
   `minimum`/`maximum`. Add the ones the data owner can vouch for
 - A table schema is JSON-Schema shaped: `{ "primaryKey": [...], "properties": { "col": { "type":
-"integer" } } }`. Dates are `"type": "string", "format": "date"`
+  "integer" } } }`. Dates are `"type": "string", "format": "date"`
 - `integrity` hashes the file as it is now, so re-infer or re-hash after editing the data
 - Keep `data` paths relative to the descriptor. An absolute one is a `metadata` error in every
   library

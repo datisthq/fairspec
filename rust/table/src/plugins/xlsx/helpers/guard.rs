@@ -55,6 +55,8 @@ const ATTRS: &str = r#"((?:[\s/][^>"']*(?:(?:"[^"]*"|'[^']*')[^>"']*)*)?)"#;
 
 static XLSX_SHEET: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^xl/worksheets/[^/]+\.xml$").unwrap());
+static RELATIONSHIPS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?s)^(.*/)?_rels/[^/]+\.rels$").unwrap());
 static XLSX_TAG: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!(r"<(?:[\w.-]+:)?(c|row){ATTRS}>")).unwrap());
 static ODS_TAG: LazyLock<Regex> = LazyLock::new(|| {
@@ -94,15 +96,20 @@ fn assert_archive_size(
         ));
     }
 
-    // calamine opens the sheets the workbook's relationships name, wherever they live
+    // calamine opens the sheets the workbook's relationships name, wherever they live, and
+    // finds the workbook itself through `_rels/.rels`, so any part may be the workbook
     let mut sheets: IndexMap<String, usize> = by_name
         .iter()
         .filter(|(name, _)| XLSX_SHEET.is_match(name))
         .map(|(name, index)| (name.clone(), *index))
         .collect();
     sheets.sort_keys();
-    if let Some(&index) = by_name.get("xl/_rels/workbook.xml.rels") {
-        let mut reader = RelationshipReader::default();
+    for (name, &index) in &by_name {
+        let Some(captures) = RELATIONSHIPS.captures(name) else {
+            continue;
+        };
+        let mut reader =
+            RelationshipReader::new(captures.get(1).map_or("", |folder| folder.as_str()));
         scan_zip_entry(archive, index, &mut reader)?;
         for target in reader.targets {
             if let Some(&index) = by_name.get(&target.to_lowercase()) {
@@ -331,9 +338,18 @@ impl TagReader {
     }
 }
 
-#[derive(Default)]
 struct RelationshipReader {
+    folder: String,
     targets: Vec<String>,
+}
+
+impl RelationshipReader {
+    fn new(folder: &str) -> Self {
+        Self {
+            folder: folder.to_string(),
+            targets: Vec::new(),
+        }
+    }
 }
 
 impl TagScanner for RelationshipReader {
@@ -343,6 +359,11 @@ impl TagScanner for RelationshipReader {
 
     fn on_tags(&mut self, tags: Vec<Vec<String>>) -> Result<()> {
         for tag in tags {
+            // calamine only opens a sheet whose type names one. The whole tag is searched, so a
+            // decoy attribute such as `x:Type` hides nothing
+            if tag[1].contains("Type") && !tag[1].contains("sheet") {
+                continue;
+            }
             let Some(target) = get_attribute(&tag[1], "Target").filter(|target| !target.is_empty())
             else {
                 continue;
@@ -350,9 +371,9 @@ impl TagScanner for RelationshipReader {
             match target.strip_prefix('/') {
                 Some(target) => self.targets.push(target.to_string()),
                 None => {
-                    self.targets
-                        .push(normalize_posix_path(&format!("xl/{target}")));
-                    self.targets.push(format!("xl/{target}"));
+                    let path = format!("{}{target}", self.folder);
+                    self.targets.push(normalize_posix_path(&path));
+                    self.targets.push(path);
                 }
             }
         }
