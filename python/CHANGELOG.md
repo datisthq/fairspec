@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.3](https://github.com/datisthq/fairspec/compare/python-v0.3.2...python-v0.3.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* bound every sheet of a spreadsheet as calamine reads it ([d5d77b1](https://github.com/datisthq/fairspec/commit/d5d77b130ca13cd324a0008fee437dca0c05e508))
+* refuse spreadsheet parts whose folder the size guard cannot tell ([a72b735](https://github.com/datisthq/fairspec/commit/a72b735bf1de21711cb0f909d747cf4bae7b8818))
+
 ## [0.3.2](https://github.com/datisthq/fairspec/compare/python-v0.3.1...python-v0.3.2) (2026-11-02)
 
 

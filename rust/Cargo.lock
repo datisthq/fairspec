@@ -896,7 +896,7 @@ dependencies = [
 
 [[package]]
 name = "fairspec"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "fairspec-library",
  "fairspec-terminal",
@@ -914,7 +914,7 @@ dependencies = [
 
 [[package]]
 name = "fairspec-dataset"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64 0.23.1",
  "fairspec-metadata",
@@ -937,7 +937,7 @@ dependencies = [
 
 [[package]]
 name = "fairspec-library"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64 0.23.1",
  "fairspec-dataset",
@@ -952,7 +952,7 @@ dependencies = [
 
 [[package]]
 name = "fairspec-mcp-server"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "fairspec-library",
  "libc",
@@ -964,7 +964,7 @@ dependencies = [
 
 [[package]]
 name = "fairspec-metadata"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "indexmap",
  "jsonschema 0.60.2",
@@ -984,7 +984,7 @@ dependencies = [
 
 [[package]]
 name = "fairspec-table"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "calamine",
  "chrono",
@@ -1007,7 +1007,7 @@ dependencies = [
 
 [[package]]
 name = "fairspec-terminal"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "clap",
  "fairspec-library",

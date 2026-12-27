@@ -1,6 +1,6 @@
 {
   "name": "@fairspec/terminal",
-  "version": "0.13.4",
+  "version": "0.13.5",
   "description": "FairSpec TypeScript is a fast data management framework built on top of the FairSpec standard and Polars DataFrames",
   "keywords": [
     "cli",
