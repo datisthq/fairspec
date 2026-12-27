@@ -190,6 +190,29 @@ fn test_should_scan_a_sheet_stored_under_backslashes() {
 }
 
 #[test]
+fn test_should_reject_relationships_of_an_unclear_folder() {
+    for name in [
+        r"_rels/a\b.xml.rels",
+        r"_rels/a\_rels\b.xml.rels",
+        "other.rels",
+    ] {
+        let path = write_moved_sheet(name, "data/s.xml", "", ["", ""]);
+        assert_error(&path, "ambiguous relationships name");
+    }
+}
+
+#[test]
+fn test_should_read_a_tag_of_many_attributes_quickly() {
+    let attrs: String = (0..100_000)
+        .map(|index| format!(r#" a{index}="1""#))
+        .collect();
+    let path = write_xlsx(&format!("<row><c{attrs}><v>1</v></c></row>"));
+    let start = std::time::Instant::now();
+    assert_sheet_size(&path).unwrap();
+    assert!(start.elapsed().as_secs() < 5);
+}
+
+#[test]
 fn test_should_reject_a_relationship_to_a_missing_sheet() {
     let path = write_moved_sheet(RELATIONSHIPS, "xl/other/s.xml", "", ["", ""]);
     assert_error(&path, "misses a sheet");

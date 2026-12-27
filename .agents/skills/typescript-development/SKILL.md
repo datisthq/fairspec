@@ -168,7 +168,8 @@ a structural convention. Move a test and its `fixtures/` together: `resolveSnaps
   without `r`. Never add a pattern that skips what it cannot read: the token regex ends in a bare
   `<` that fails the file, which is what stops a comment, a decoy `x:Target` or a repeated
   attribute from hiding a tag. The three twins' guards are one algorithm, so a fix lands in all;
-  check it by fuzzing small sheets against the size calamine loads, not by reasoning alone.
+  check it by fuzzing small sheets, and the names of the parts, against what calamine loads. Input
+  that fails must fail in linear time too: stop at the first unclosed `<!--`, never retry each.
   A file passes once per size and mtime, so dialect inference and the load share it
 - **Custom table checks** (`typescript/table/actions/check/inspect.ts`) add one scan for every
   row condition and one select per condition kind for the aggregates. Whether a check is a row

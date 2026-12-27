@@ -33,7 +33,7 @@ def assert_sheet_size(path: str) -> None:
 _CHECKED: dict[tuple[str, int, int], None] = {}
 _MAX_CHECKED = 64
 _XLSX_SHEET = re.compile(r"^xl/worksheets/[^/]+\.xml$")
-_RELATIONSHIPS = re.compile(r"^((?:.*/)?)_rels/[^/]+\.rels$", re.DOTALL)
+_RELATIONSHIPS = re.compile(r"((?:.*/)?)_rels/[^/]*\.rels", re.DOTALL)
 
 
 def _assert_archive_size(archive: zipfile.ZipFile) -> None:
@@ -51,12 +51,16 @@ def _assert_archive_size(archive: zipfile.ZipFile) -> None:
     # finds the workbook itself through `_rels/.rels`, so any part may be the workbook
     sheets = {name: info for name, info in by_name.items() if _XLSX_SHEET.match(name)}
     for name, info in by_name.items():
-        match = _RELATIONSHIPS.match(name)
-        if match:
-            for target in _read_sheet_targets(archive, info, match.group(1)):
-                if target not in by_name:
-                    raise Exception("Spreadsheet archive misses a sheet it names")
-                sheets[target] = by_name[target]
+        if not name.endswith(".rels"):
+            continue
+        # A backslash in the workbook's own name is a slash here, so its folder is unknown
+        match = _RELATIONSHIPS.fullmatch(name)
+        if not match or "/_rels/" in f"/{match.group(1)}":
+            raise Exception("Spreadsheet archive has an ambiguous relationships name")
+        for target in _read_sheet_targets(archive, info, match.group(1)):
+            if target not in by_name:
+                raise Exception("Spreadsheet archive misses a sheet it names")
+            sheets[target] = by_name[target]
 
     total = 0
 
@@ -127,7 +131,7 @@ _ATTRIBUTE = rf"""{_SPACE}+({_NAME}){_SPACE}*={_SPACE}*("[^"<]*"|'[^'<]*')"""
 _TOKEN = re.compile(
     r"<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[^?>][\s\S]*?\?>"
     rf"""|<(/?)([^ \t\r\n<>"'/=!?]{_NAME[:-1]}*)"""
-    rf"""((?:{_SPACE}+{_NAME}{_SPACE}*={_SPACE}*(?:"[^"<]*"|'[^'<]*'))*){_SPACE}*(/?)>|(<)"""
+    rf"""((?:{_SPACE}+{_NAME}{_SPACE}*={_SPACE}*(?:"[^"<]*"|'[^'<]*'))*){_SPACE}*(/?)>|(<(?:(?:!--|!\[CDATA\[|\?)[\s\S]*)?)"""
 )
 _ATTRIBUTES = re.compile(_ATTRIBUTE)
 _XLSX_FAST_TAG = re.compile(
@@ -241,14 +245,12 @@ class _XmlScanner(_Scanner):
     def read_tags(
         self, data: str, cut: int, final: bool
     ) -> tuple[list[tuple[str, ...]], int]:
+        # An opening without its end takes all the text left, so it is the last tag, and many
+        # of them cannot each search to the end
         tags = self.pattern.findall(data, 0, cut)
-        if final or not any(tag[4] for tag in tags):
-            return tags, cut
-        for index, match in enumerate(self.pattern.finditer(data, 0, cut)):
-            if match.group(5):
-                if data.startswith(("<!--", "<![CDATA[", "<?"), match.start()):
-                    return tags[:index], match.start()
-                break
+        rest = tags[-1][4] if tags else ""
+        if not final and rest.startswith(("<!--", "<![CDATA[", "<?")):
+            return tags[:-1], cut - len(rest)
         return tags, cut
 
     def on_tags(self, tags: list[tuple[str, ...]]) -> None:

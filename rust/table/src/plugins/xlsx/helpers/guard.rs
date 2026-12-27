@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
 use std::io::{BufReader, Read, Seek, SeekFrom};
 use std::sync::{LazyLock, Mutex};
@@ -53,7 +53,7 @@ const CHUNK_SIZE: usize = 1 << 20;
 static XLSX_SHEET: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^xl/worksheets/[^/]+\.xml$").unwrap());
 static RELATIONSHIPS: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?s)^((?:.*/)?)_rels/[^/]+\.rels$").unwrap());
+    LazyLock::new(|| Regex::new(r"(?s)^((?:.*/)?)_rels/[^/]*\.rels$").unwrap());
 
 // A tag here holds no "<", even quoted, so nothing can hide the tag after it. A "<" that opens
 // none of these is the last group, and fails the file: it is what makes a missed tag impossible
@@ -106,9 +106,16 @@ fn assert_archive_size(
         .collect();
     sheets.sort_keys();
     for (name, &index) in &by_name {
-        let Some(captures) = RELATIONSHIPS.captures(name) else {
+        if !name.ends_with(".rels") {
             continue;
-        };
+        }
+        // A backslash in the workbook's own name is a slash here, so its folder is unknown
+        let captures = RELATIONSHIPS
+            .captures(name)
+            .filter(|captures| !format!("/{}", &captures[1]).contains("/_rels/"))
+            .ok_or_else(|| {
+                Error::Load("Spreadsheet archive has an ambiguous relationships name".to_string())
+            })?;
         let mut reader = RelationshipReader {
             folder: captures[1].to_string(),
             targets: Vec::new(),
@@ -471,8 +478,12 @@ impl XmlVisitor for RelationshipReader {
             return Ok(());
         }
         let attributes = read_attributes(attrs)?;
-        if get_attribute(&attributes, "Type").is_some_and(|kind| kind.ends_with("sheet")) {
-            let target = get_attribute(&attributes, "Target").unwrap_or_default();
+        if attributes
+            .get("Type")
+            .copied()
+            .is_some_and(|kind| kind.ends_with("sheet"))
+        {
+            let target = attributes.get("Target").copied().unwrap_or_default();
             self.targets
                 .push(normalize_name(&match target.strip_prefix('/') {
                     Some(target) => target.to_string(),
@@ -525,7 +536,7 @@ impl XmlVisitor for XlsxScanner {
         }
 
         let attributes = read_attributes(attrs)?;
-        let reference = get_attribute(&attributes, "r");
+        let reference = attributes.get("r").copied();
         if name == "row" {
             if let Some(reference) = reference {
                 self.row = parse_digits(reference, 7)?;
@@ -672,7 +683,7 @@ fn get_has_ods_value(attrs: &str) -> Result<bool> {
     if !attrs.contains("value") && !attrs.contains("formula") {
         return Ok(false);
     }
-    Ok(read_attributes(attrs)?.iter().any(|(name, _)| {
+    Ok(read_attributes(attrs)?.keys().any(|name| {
         ["value", "value-type", "formula"]
             .iter()
             .any(|suffix| name.ends_with(suffix))
@@ -683,23 +694,18 @@ fn get_local_name(name: &str) -> &str {
     name.split_once(':').map_or(name, |(_, local)| local)
 }
 
-fn read_attributes(attrs: &str) -> Result<Vec<(&str, &str)>> {
-    let mut attributes: Vec<(&str, &str)> = Vec::new();
+fn read_attributes(attrs: &str) -> Result<BTreeMap<&str, &str>> {
+    let mut attributes = BTreeMap::new();
     for captures in ATTRIBUTE.captures_iter(attrs) {
         let (_, [name, value]) = captures.extract();
-        if get_attribute(&attributes, name).is_some() {
+        if attributes
+            .insert(name, &value[1..value.len() - 1])
+            .is_some()
+        {
             return Err(create_malformed_error());
         }
-        attributes.push((name, &value[1..value.len() - 1]));
     }
     Ok(attributes)
-}
-
-fn get_attribute<'a>(attributes: &[(&str, &'a str)], name: &str) -> Option<&'a str> {
-    attributes
-        .iter()
-        .find(|(key, _)| *key == name)
-        .map(|(_, value)| *value)
 }
 
 fn read_repeat(attrs: &str, name: &str) -> Result<i128> {
@@ -707,7 +713,11 @@ fn read_repeat(attrs: &str, name: &str) -> Result<i128> {
         return Ok(1);
     }
     let attributes = read_attributes(attrs)?;
-    match get_attribute(&attributes, name).map_or(Ok(1), |value| parse_digits(value, 10))? {
+    match attributes
+        .get(name)
+        .copied()
+        .map_or(Ok(1), |value| parse_digits(value, 10))?
+    {
         0 => Err(create_malformed_error()),
         repeat => Ok(repeat),
     }

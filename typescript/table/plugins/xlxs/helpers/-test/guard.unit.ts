@@ -119,6 +119,19 @@ describe("assertSheetSize", () => {
     await expect(assertSheetSize(path)).rejects.toThrow(TOO_LARGE)
   })
 
+  it.each(["_rels/a\\b.xml.rels", "_rels/a\\_rels\\b.xml.rels", "other.rels"])(
+    "should reject relationships of an unclear folder: %s",
+    async name => {
+      const path = await writeMovedSheet(name, "data/s.xml")
+      await expect(assertSheetSize(path)).rejects.toThrow("ambiguous relationships name")
+    },
+  )
+
+  it("should reject many unclosed comments quickly", async () => {
+    const path = await writeXlsx(`<row><c><v>1</v></c></row>${"<!--".repeat(250_000)}`)
+    await expect(assertSheetSize(path)).rejects.toThrow(MALFORMED)
+  }, 5_000)
+
   it("should reject a relationship to a missing sheet", async () => {
     const path = await writeMovedSheet(RELATIONSHIPS, "xl/other/s.xml")
     await expect(assertSheetSize(path)).rejects.toThrow("misses a sheet")

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 import io
 import warnings
 import zipfile
@@ -123,6 +124,21 @@ class TestAssertSheetSize:
         path = _write_moved_sheet("xl/_rels/workbook.xml.rels", "xl\\data\\s.xml")
         with pytest.raises(Exception, match=TOO_LARGE):
             assert_sheet_size(path)
+
+    @pytest.mark.parametrize(
+        "name", ["_rels/a\\b.xml.rels", "_rels/a\\_rels\\b.xml.rels", "other.rels"]
+    )
+    def test_should_reject_relationships_of_an_unclear_folder(self, name: str):
+        path = _write_moved_sheet(name, "data/s.xml")
+        with pytest.raises(Exception, match="ambiguous relationships name"):
+            assert_sheet_size(path)
+
+    def test_should_reject_many_unclosed_comments_quickly(self):
+        path = _write_xlsx("<row><c><v>1</v></c></row>" + "<!--" * 250_000)
+        start = time.monotonic()
+        with pytest.raises(Exception, match=MALFORMED):
+            assert_sheet_size(path)
+        assert time.monotonic() - start < 5
 
     def test_should_reject_a_relationship_to_a_missing_sheet(self):
         path = _write_moved_sheet("xl/_rels/workbook.xml.rels", "xl/other/s.xml")

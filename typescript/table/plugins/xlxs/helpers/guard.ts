@@ -28,7 +28,7 @@ export async function assertSheetSize(path: string) {
 const CHECKED = new Set<string>()
 const MAX_CHECKED = 64
 const XLSX_SHEET = /^xl\/worksheets\/[^/]+\.xml$/
-const RELATIONSHIPS = /^((?:.*\/)?)_rels\/[^/]+\.rels$/s
+const RELATIONSHIPS = /^((?:.*\/)?)_rels\/[^/]*\.rels$/s
 const MAX_REST_LENGTH = 1 << 24
 const MAX_DEPTH = 10_000
 
@@ -74,8 +74,12 @@ async function assertArchiveSize(path: string, entries: ZipEntry[]) {
   const sheets = new Set<ZipEntry>()
   for (const [name, entry] of byName) {
     if (XLSX_SHEET.test(name)) sheets.add(entry)
+    if (!name.endsWith(".rels")) continue
+    // A backslash in the workbook's own name is a slash here, so its folder is unknown
     const folder = RELATIONSHIPS.exec(name)?.[1]
-    if (folder === undefined) continue
+    if (folder === undefined || `/${folder}`.includes("/_rels/")) {
+      throw new Error("Spreadsheet archive has an ambiguous relationships name")
+    }
     for (const target of await readSheetTargets(path, entry, folder)) {
       const sheet = byName.get(target)
       if (!sheet) throw new Error("Spreadsheet archive misses a sheet it names")
