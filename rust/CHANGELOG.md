@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.1](https://github.com/datisthq/fairspec/compare/rust-v0.2.0...rust-v0.2.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* bound every sheet of a spreadsheet as calamine reads it ([d5d77b1](https://github.com/datisthq/fairspec/commit/d5d77b130ca13cd324a0008fee437dca0c05e508))
+* refuse spreadsheet parts whose folder the size guard cannot tell ([a72b735](https://github.com/datisthq/fairspec/commit/a72b735bf1de21711cb0f909d747cf4bae7b8818))
+* **rust:** bound the sheets of a workbook stored under any name or folder ([c8f068b](https://github.com/datisthq/fairspec/commit/c8f068b7d755beb290e83da15f36027e1c00c45b))
+
 ## [0.2.0](https://github.com/datisthq/fairspec/compare/rust-v0.1.1...rust-v0.2.0) (2026-10-31)
 
 

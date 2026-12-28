@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.5](https://github.com/datisthq/fairspec/compare/typescript-v0.13.4...typescript-v0.13.5) (2026-12-27)
+
+
+### Bug Fixes
+
+* bound every sheet of a spreadsheet as calamine reads it ([d5d77b1](https://github.com/datisthq/fairspec/commit/d5d77b130ca13cd324a0008fee437dca0c05e508))
+* refuse spreadsheet parts whose folder the size guard cannot tell ([a72b735](https://github.com/datisthq/fairspec/commit/a72b735bf1de21711cb0f909d747cf4bae7b8818))
+
 ## [0.13.4](https://github.com/datisthq/fairspec/compare/typescript-v0.13.3...typescript-v0.13.4) (2026-11-17)
 
 
